@@ -2,9 +2,7 @@
 #define convectionScheme_H
 
 #include "field/surfaceField.h"
-#include <map>
-#include <memory>
-#include <string>
+#include "utility/runTimeSelection.h"
 
 
 class Dictionary;
@@ -23,33 +21,13 @@ public:
 
     // Runtime Selection
 
-        using tableType = std::unique_ptr<convectionScheme>(*) ();
-
-        // Define table
-        static std::map<std::string, tableType>& table()
-        {
-            static std::map<std::string, tableType> t;
-            return t;
-        }
-
-        // Selector
-        static std::unique_ptr<convectionScheme> New
+        defineTable
         (
-            const Dictionary& dict
+            convectionScheme,
+            (),
+            ()
         );
 
-        // Registration
-        template<class Derived>
-        struct Register
-        {
-            explicit Register(const std::string& type)
-            {
-                table()[type] = [] () -> std::unique_ptr<convectionScheme>
-                {
-                    return std::make_unique<Derived>();
-                };
-            }
-        };
 
     // Member Functions
 

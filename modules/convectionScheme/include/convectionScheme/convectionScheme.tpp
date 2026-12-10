@@ -1,24 +1,9 @@
+#pragma once
+
 #include "convectionScheme/convectionScheme.h"
-#include "utility/Dictionary.h"
 #include "utilHeader/fvMatrix.h"
 #include "utility/orthoSquareMesh.h"
 #include "utility/Patch.h"
-
-
-template<class Type>
-std::unique_ptr<convectionScheme<Type>> convectionScheme<Type>::New
-(
-    const Dictionary& dict
-)
-{
-    std::string name = dict.get<std::string>("convectionScheme");
-    auto it = table().find(name);
-
-    if (it == table().end())
-        throw std::runtime_error("Unknown convection scheme: " + name);
-
-    return it->second();
-}
 
 
 template<class Type>

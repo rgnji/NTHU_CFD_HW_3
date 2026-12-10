@@ -1,11 +1,9 @@
 #include "linearSolver/GaussSeidel.h"
+#include "utility/runTimeSelection.h"
 #include "utility/lduMatrix.h"
 
 
-namespace
-{
-    linearSolver::Register<GaussSeidel> addGaussSeidel("GaussSeidel");
-}
+addToTable(linearSolver, GaussSeidel);
 
 
 void GaussSeidel::sweep

@@ -1,3 +1,5 @@
+#include "utility/runTimeSelection.h"
+
 #include "convectionScheme/convectionScheme.h"
 
 #include "convectionScheme/upwind.h"
@@ -5,14 +7,9 @@
 #include "convectionScheme/center.h"
 
 
-namespace
+namespace convectionSchemeType
 {
-    convectionScheme<double>::Register<convectionSchemeType::upwind<double>>
-        addUpwindScalar("upwind");
-
-    convectionScheme<double>::Register<convectionSchemeType::QUICK<double>>
-        addQUICKScalar("QUICK");
-
-    convectionScheme<double>::Register<convectionSchemeType::center<double>>
-        addCenterScalar("center");
+    addToTemplateTableAll(convectionScheme, upwind);
+    addToTemplateTableAll(convectionScheme, QUICK);
+    addToTemplateTableAll(convectionScheme, center);
 }

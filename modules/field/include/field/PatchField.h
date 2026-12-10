@@ -1,10 +1,9 @@
 #ifndef PatchField_H
 #define PatchField_H
 
+#include "utility/runTimeSelection.h"
 #include "field/Field.h"
-#include <map>
-#include <string>
-#include <span>
+#include "utility/Dictionary.h"
 #include <memory>
 
 
@@ -12,8 +11,6 @@ class Patch;
 
 template<class Type>
 class volField;
-
-class Dictionary;
 
 
 template<class Type>
@@ -56,45 +53,20 @@ public:
 
     // Runtime Selection
 
-        using tableType = std::unique_ptr<PatchField> (*) 
+        defineTable
         (
-            const volField<Type>& vol,
-            const Patch& patch,
-            const Dictionary& dict
+            PatchField,
+            (
+                const volField<Type>& vol,
+                const Patch& patch,
+                const Dictionary dict
+            ),
+            (
+                vol,
+                patch,
+                dict
+            )
         );
-
-        // Define table
-        static std::map<std::string, tableType>& table()
-        {
-            static std::map<std::string, tableType> t;
-            return t;
-        }
-
-        // Selector
-        static std::unique_ptr<PatchField> New
-        (
-            const volField<Type>& vol,
-            const Patch& patch,
-            const Dictionary& dict
-        );
-
-        // Registration
-        template<class Derived>
-        struct Register
-        {
-            explicit Register(const std::string& type)
-            {
-                table()[type] = []
-                (
-                    const volField<Type>& vol,
-                    const Patch& patch,
-                    const Dictionary& dict
-                ) -> std::unique_ptr<PatchField>
-                {
-                    return std::make_unique<Derived>(vol, patch, dict);
-                };
-            }
-        };
 
 
     // Member Functions
@@ -141,16 +113,6 @@ public:
 
 
 #include "field/PatchField.tpp"
-
-
-#define makePatchFields(Name)                      \
-    namespace                                      \
-    {                                              \
-        PatchField<double>::Register<Name<double>> \
-            add##Name##ScalarPatchField(#Name);    \
-        PatchField<Vector>::Register<Name<Vector>> \
-            add##Name##VectorPatchField(#Name);    \
-    }
 
 
 #endif

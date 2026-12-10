@@ -1,11 +1,8 @@
 #ifndef linearSolver_H
 #define linearSolver_H
 
+#include "utility/runTimeSelection.h"
 #include <vector>
-#include <map>
-#include <memory>
-#include <string>
-#include <stdexcept>
 
 
 class lduMatrix;
@@ -43,6 +40,7 @@ public:
 
     // Constructor
 
+        // Construct from components
         linearSolver
         (
             double tolerance,
@@ -50,6 +48,7 @@ public:
             int maxIter
         );
 
+        // Construct from dictionary
         linearSolver(const Dictionary& dict);
 
 
@@ -58,32 +57,23 @@ public:
 
 
     // Runtime selection
-    using Creator = std::unique_ptr<linearSolver> (*)(const Dictionary&);
-
-    static std::map<std::string, Creator>& table();
-    static std::unique_ptr<linearSolver> New(const Dictionary& dict);
-
-    template<class Derived>
-    struct Register
-    {
-        explicit Register(const std::string& type)
-        {
-            table()[type] = [](const Dictionary& dict) -> std::unique_ptr<linearSolver>
-            {
-                return std::make_unique<Derived>(dict);
-            };
-        }
-    };
+    defineTable
+    (
+        linearSolver,
+        (const Dictionary& dict),
+        (dict)
+    );
 
 
     // Member Functions
 
-    virtual SolverPerformance solve
-    (
-        const lduMatrix& A,
-        std::vector<double>& x,
-        const std::vector<double>& b
-    ) const = 0;
+        //- Solve linear system and return residual
+        virtual SolverPerformance solve
+        (
+            const lduMatrix& A,
+            std::vector<double>& x,
+            const std::vector<double>& b
+        ) const = 0;
 };
 
 

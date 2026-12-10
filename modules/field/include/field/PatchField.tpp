@@ -1,8 +1,9 @@
+#pragma once
+
 #include "field/PatchField.h"
 #include "utility/Patch.h"
 #include "field/volField.h"
 #include "utility/Dictionary.h"
-#include <stdexcept>
 
 
 // * * * * * * * * * * * * * * * Constructor * * * * * * * * * * * * * * * * //
@@ -32,26 +33,6 @@ PatchField<Type>::PatchField
     vol_(internal),
     patch_(oldField.patch_)
 {}
-
-
-// * * * * * * * * * * * * * * * *  Selector * * * * * * * * * * * * * * * * //
-
-template<class Type>
-std::unique_ptr<PatchField<Type>> PatchField<Type>::New
-(
-    const volField<Type>& vol,
-    const Patch& patch,
-    const Dictionary& dict
-)
-{
-    std::string name = dict.get<std::string>("type");
-    auto it = table().find(name);
-
-    if (it == table().end())
-        throw std::runtime_error("Unknown PatchField type: " + name);
-
-    return it->second(vol, patch, dict);
-}
 
 
 // * * * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * //
