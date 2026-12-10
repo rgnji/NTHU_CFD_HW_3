@@ -1,0 +1,62 @@
+{
+    "mesh":
+    {
+        "node": [81, 81],
+        "size": [0.0125, 0.0125]
+    },
+    "mesh11111":
+    {
+        "node": [41, 41],
+        "size": [0.025, 0.025]
+    },
+
+    "convectionScheme": "QUICK",
+
+    "PecletNumber": 1.0,
+
+    "0":
+    {
+        "T":
+        {
+            "initialValue": 0.0,
+            "patches":
+            {
+                "left":
+                {
+                    "type": "fixedValue",
+                    "value": 1
+                },
+                "right":
+                {
+                    "type": "zeroGradient"
+                },
+                "bottom":
+                {
+                    "type": "fixedValue",
+                    "value": 0
+                },
+                "top":
+                {
+                    "type": "zeroGradient"
+                }
+            }
+        }
+    },
+
+    "linearSolver":
+    {
+        "solver": "GaussSeidel",
+        "convergence": 
+        {
+            "tolerance": 1e-10,
+            "relTol": 0.1,
+            "maxIter": 1e5
+        }
+    },
+
+    "outerIterations":
+    {
+        "maxIter": 1e4,
+        "tolerance": 1e-6
+    }
+}

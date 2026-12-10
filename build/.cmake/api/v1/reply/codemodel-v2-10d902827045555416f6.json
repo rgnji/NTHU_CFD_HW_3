@@ -1,0 +1,215 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8
+					],
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"projectIndex" : 0,
+					"source" : "."
+				},
+				{
+					"build" : "modules/utility",
+					"jsonFile" : "directory-modules.utility-Debug-d1ae30cb0ac2634a7c7e.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "modules/utility",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "modules/utilHeader",
+					"jsonFile" : "directory-modules.utilHeader-Debug-107511e36f1d159e3ae0.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "modules/utilHeader"
+				},
+				{
+					"build" : "modules/field",
+					"jsonFile" : "directory-modules.field-Debug-7636e61182096ea9b960.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "modules/field"
+				},
+				{
+					"build" : "modules/linearSolver",
+					"jsonFile" : "directory-modules.linearSolver-Debug-b3e738465eb6351a30b5.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "modules/linearSolver",
+					"targetIndexes" : 
+					[
+						3
+					]
+				},
+				{
+					"build" : "modules/diffusionScheme",
+					"jsonFile" : "directory-modules.diffusionScheme-Debug-c26e3f41f1974cc07359.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "modules/diffusionScheme"
+				},
+				{
+					"build" : "modules/convectionScheme",
+					"jsonFile" : "directory-modules.convectionScheme-Debug-5123f64fd76b3cde5a52.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "modules/convectionScheme",
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"build" : "modules/boundaryCondition",
+					"jsonFile" : "directory-modules.boundaryCondition-Debug-01a60c2601b2cc7a3c63.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "modules/boundaryCondition",
+					"targetIndexes" : 
+					[
+						1
+					]
+				},
+				{
+					"build" : "src",
+					"jsonFile" : "directory-src-Debug-b6cf2213fc5053b67c22.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.28"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "src",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8
+					],
+					"name" : "NTHU_CFD_HW3",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 8,
+					"id" : "NTHU_CFD_HW2::@145eef247bfb46b6828c",
+					"jsonFile" : "target-NTHU_CFD_HW2-Debug-97f963610a0f5aa1d3e2.json",
+					"name" : "NTHU_CFD_HW2",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 7,
+					"id" : "boundaryCondition::@4a39358fe770e731f85f",
+					"jsonFile" : "target-boundaryCondition-Debug-33a3d9ce67a383d2d43f.json",
+					"name" : "boundaryCondition",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 6,
+					"id" : "convectionScheme::@3db4457d432ef122d3f7",
+					"jsonFile" : "target-convectionScheme-Debug-ebef0edb0b65e574bcd8.json",
+					"name" : "convectionScheme",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "linearSolver::@601e56f17604484dfe47",
+					"jsonFile" : "target-linearSolver-Debug-76d022c62e36f55eed70.json",
+					"name" : "linearSolver",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "utility::@31a0570983f98b53080b",
+					"jsonFile" : "target-utility-Debug-73c0c3e881d5ed9a71a9.json",
+					"name" : "utility",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/arrc/Desktop/NTHU_CFD_HW_3/build",
+		"source" : "/home/arrc/Desktop/NTHU_CFD_HW_3"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 6
+	}
+}

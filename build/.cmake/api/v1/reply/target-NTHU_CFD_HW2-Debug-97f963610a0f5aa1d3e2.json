@@ -1,0 +1,204 @@
+{
+	"artifacts" : 
+	[
+		{
+			"path" : "src/NTHU_CFD_HW2"
+		}
+	],
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_executable",
+			"target_link_libraries"
+		],
+		"files" : 
+		[
+			"src/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 1,
+				"parent" : 0
+			},
+			{
+				"command" : 1,
+				"file" : 0,
+				"line" : 3,
+				"parent" : 0
+			}
+		]
+	},
+	"compileGroups" : 
+	[
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-g -std=gnu++20"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 2,
+					"path" : "/home/arrc/Desktop/NTHU_CFD_HW_3/modules/utility/include"
+				},
+				{
+					"backtrace" : 2,
+					"path" : "/home/arrc/Desktop/NTHU_CFD_HW_3/third_party"
+				},
+				{
+					"backtrace" : 2,
+					"path" : "/home/arrc/Desktop/NTHU_CFD_HW_3/modules/utilHeader/include"
+				},
+				{
+					"backtrace" : 2,
+					"path" : "/home/arrc/Desktop/NTHU_CFD_HW_3/modules/linearSolver/include"
+				},
+				{
+					"backtrace" : 2,
+					"path" : "/home/arrc/Desktop/NTHU_CFD_HW_3/modules/field/include"
+				},
+				{
+					"backtrace" : 2,
+					"path" : "/home/arrc/Desktop/NTHU_CFD_HW_3/modules/diffusionScheme/include"
+				},
+				{
+					"backtrace" : 2,
+					"path" : "/home/arrc/Desktop/NTHU_CFD_HW_3/modules/convectionScheme/include"
+				},
+				{
+					"backtrace" : 2,
+					"path" : "/home/arrc/Desktop/NTHU_CFD_HW_3/modules/boundaryCondition/include"
+				}
+			],
+			"language" : "CXX",
+			"languageStandard" : 
+			{
+				"backtraces" : 
+				[
+					1
+				],
+				"standard" : "20"
+			},
+			"sourceIndexes" : 
+			[
+				0
+			]
+		}
+	],
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 2,
+			"id" : "utility::@31a0570983f98b53080b"
+		},
+		{
+			"backtrace" : 2,
+			"id" : "linearSolver::@601e56f17604484dfe47"
+		},
+		{
+			"backtrace" : 2,
+			"id" : "convectionScheme::@3db4457d432ef122d3f7"
+		},
+		{
+			"backtrace" : 2,
+			"id" : "boundaryCondition::@4a39358fe770e731f85f"
+		}
+	],
+	"id" : "NTHU_CFD_HW2::@145eef247bfb46b6828c",
+	"link" : 
+	{
+		"commandFragments" : 
+		[
+			{
+				"fragment" : "-g",
+				"role" : "flags"
+			},
+			{
+				"fragment" : "",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 2,
+				"fragment" : "../modules/utility/libutility.a",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 2,
+				"fragment" : "../modules/utility/libutility.a",
+				"role" : "libraries"
+			}
+		],
+		"language" : "CXX"
+	},
+	"name" : "NTHU_CFD_HW2",
+	"nameOnDisk" : "NTHU_CFD_HW2",
+	"paths" : 
+	{
+		"build" : "src",
+		"source" : "src"
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "Source Files",
+			"sourceIndexes" : 
+			[
+				0
+			]
+		},
+		{
+			"name" : "Object Libraries",
+			"sourceIndexes" : 
+			[
+				1,
+				2,
+				3,
+				4
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "src/main.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 2,
+			"isGenerated" : true,
+			"path" : "build/modules/linearSolver/CMakeFiles/linearSolver.dir/src/linearSolver.cpp.o",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 2,
+			"isGenerated" : true,
+			"path" : "build/modules/linearSolver/CMakeFiles/linearSolver.dir/src/GaussSeidel.cpp.o",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 2,
+			"isGenerated" : true,
+			"path" : "build/modules/convectionScheme/CMakeFiles/convectionScheme.dir/src/Register.cpp.o",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 2,
+			"isGenerated" : true,
+			"path" : "build/modules/boundaryCondition/CMakeFiles/boundaryCondition.dir/src/Register.cpp.o",
+			"sourceGroupIndex" : 1
+		}
+	],
+	"type" : "EXECUTABLE"
+}
