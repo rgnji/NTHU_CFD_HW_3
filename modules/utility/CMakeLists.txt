@@ -1,5 +1,4 @@
 add_library(utility STATIC
-    src/lduMatrix.cpp
     src/orthoSquareMesh.cpp
     src/Patch.cpp
 )

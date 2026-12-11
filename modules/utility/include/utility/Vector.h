@@ -1,28 +1,65 @@
 #ifndef Vector_H
 #define Vector_H
 
+
 struct Vector
 {
     double x,y;
+    
 
-    Vector operator+(const Vector& other) const
+    friend Vector operator+
+    (
+        const Vector& v1,
+        const Vector& v2
+    )
     {
-        return {x + other.x, y + other.y};
+        return {v1.x + v2.x, v1.y + v2.y};
     }
 
-    Vector operator-(const Vector& other) const
+    friend Vector operator-
+    (
+        const Vector& v1,
+        const Vector& v2
+    )
     {
-        return {x - other.x, y - other.y};
+        return {v1.x - v2.x, v1.y - v2.y};
     }
 
-    double operator&(const Vector& other) const
+    // Scaling
+    friend Vector operator*
+    (
+        const Vector& v,
+        const double& s
+    )
     {
-        return x * other.x + y * other.y;
+        return {v.x * s, v.y * s};
+    }
+    friend Vector operator*
+    (
+        const double& s,
+        const Vector& v
+    )
+    {
+        return {v.x * s, v.y * s};
     }
 
-    Vector operator*(double factor) const
+    friend Vector operator/
+    (
+        const Vector& v,
+        const double& s
+    )
     {
-        return {x * factor, y * factor};
+        return {v.x / s, v.y / s};
+    }
+
+    // Dot product
+    friend double operator&
+    (
+        const Vector& v1,
+        const Vector& v2
+    )
+    {
+        return v1.x * v2.x + v1.y * v2.y;
     }
 };
 

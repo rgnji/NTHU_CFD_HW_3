@@ -1,6 +1,5 @@
-#include "utility/lduMatrix.h"
+#include "matrix/lduMatrix.h"
 #include "utility/orthoSquareMesh.h"
-#include <iostream>
 #include <cmath>
 #include <numeric>
 #include <algorithm>

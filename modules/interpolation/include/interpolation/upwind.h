@@ -12,14 +12,15 @@ namespace interpolationScheme
 template<class Type>
 class upwind
 :
-    interpolation<Type>
+    public interpolation<Type>
 {
 public:
 
     // Constructor
 
         //- Construct from dictionary
-        upwind(const Dictionary& dict);
+        upwind(const Dictionary& dict)
+        {};
 
 
     // Destructor

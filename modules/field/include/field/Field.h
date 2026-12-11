@@ -53,11 +53,55 @@ public:
         }
 
 
-    // Operator overload
+    // Member operators
     
         Type& operator[](const int& a)
         {
             return field_.at(a);
+        }
+
+
+    // Global operators
+
+        friend Field operator*
+        (
+            const double& s,
+            const Field& field
+        )
+        {
+            Field out = field;
+            for(Type& x : out.field_)
+            {
+                x *= s;
+            }
+            return out;
+        }
+        friend Field operator*
+        (
+            const Field& field,
+            const double& s
+        )
+        {
+            Field out = field;
+            for(Type& x : out.field_)
+            {
+                x *= s;
+            }
+            return out;
+        }
+
+        friend Field operator/
+        (
+            const Field& field,
+            const double& s
+        )
+        {
+            Field out = field;
+            for(Type& x : out.field_)
+            {
+                x /= s;
+            }
+            return out;
         }
 };
 

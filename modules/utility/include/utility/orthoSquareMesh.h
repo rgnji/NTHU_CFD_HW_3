@@ -2,15 +2,12 @@
 #define orthoSquareMesh_H
 
 #include "utility/Vector.h"
+#include "Patch.h"
 #include <vector>
 #include <string>
-#include <map>
-#include <memory>
 
 
 class Dictionary;
-
-class Patch;
 
 
 class orthoSquareMesh
@@ -119,14 +116,21 @@ public:
         {
             return neighbor_.size();
         }
+        int nPatches() const
+        {
+            return patches_.size();
+        }
 
         // Return patch information
         const std::vector<Patch>& patches() const
         {
             return patches_;
         }
+        const Patch& patch(int pNumber) const
+        {
+            return patches_.at(pNumber);
+        }
         const Patch& findPatch(std::string name) const;
-        // Patch& patch(int i) const;
 
         // Reference of basic data
         const std::vector<Vector>& points() const
@@ -141,9 +145,17 @@ public:
         {
             return owner_;
         }
+        int owner(int face) const
+        {
+            return owner_.at(face);
+        }
         const std::vector<int>& neighbor() const
         {
             return neighbor_;
+        }
+        int neighbor(int face) const
+        {
+            return neighbor_.at(face);
         }
 
         // Reference of derived data
@@ -151,25 +163,49 @@ public:
         {
             return C_;
         }
+        Vector C(int cell) const
+        {
+            return C_.at(cell);
+        }
         const std::vector<double>& V() const
         {
             return V_;
+        }
+        double V(int cell) const
+        {
+            return V_.at(cell);
         }
         const std::vector<Vector>& Cf() const
         {
             return Cf_;
         }
+        Vector Cf(int face) const
+        {
+            return Cf_.at(face);
+        }
         const std::vector<Vector>& Sf() const
         {
             return Sf_;
+        }
+        Vector Sf(int face) const
+        {
+            return Sf_.at(face);
         }
         const std::vector<double>& magSf() const
         {
             return magSf_;
         }
+        double magSf(int face) const
+        {
+            return magSf_.at(face);
+        }
         const std::vector<double>& deltaCoeffs() const
         {
             return deltaCoeffs_;
+        }
+        double deltaCoeffs(int face) const
+        {
+            return deltaCoeffs_.at(face);
         }
         // const std::vector<double>& weights() const;
         // const std::vector<Vector>& delta() const;

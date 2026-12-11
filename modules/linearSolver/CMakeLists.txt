@@ -9,4 +9,5 @@ target_include_directories(linearSolver PUBLIC
 
 target_link_libraries(linearSolver PUBLIC 
     utility
+    matrix
 )

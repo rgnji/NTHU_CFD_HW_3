@@ -21,7 +21,8 @@ public:
     // Constructor
 
         //- Construct from dictionary
-        interpolation(const Dictionary& dict);
+        interpolation(const Dictionary& dict)
+        {}
 
 
     // Destructor

@@ -1,6 +1,6 @@
 #include "linearSolver/GaussSeidel.h"
 #include "utility/runTimeSelection.h"
-#include "utility/lduMatrix.h"
+#include "matrix/lduMatrix.h"
 
 
 addToTable(linearSolver, GaussSeidel);

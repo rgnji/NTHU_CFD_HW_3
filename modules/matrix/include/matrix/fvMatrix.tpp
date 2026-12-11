@@ -1,11 +1,10 @@
-#include "utilHeader/fvMatrix.h"
-#include "utility/orthoSquareMesh.h"
+#pragma once
+
+#include "fvMatrix.h"
 #include "field/Field.h"
 #include "field/volField.h"
-#include "utility/Dictionary.h"
 #include "utility/pTraits.h"
 #include "utility/Patch.h"
-#include <memory>
 
 
 // * * * * * * * * * * * * * * * Constructor * * * * * * * * * * * * * * * * //
@@ -28,6 +27,16 @@ fvMatrix<Type>::fvMatrix(volField<Type>& psi)
 }
 
 
+template<class Type>
+fvMatrix<Type>::fvMatrix(fvMatrix<Type>& matrix)
+:
+    psi_(matrix.psi_),
+    internalCoeffs_(matrix.internalCoeffs_),
+    boundaryCoeffs_(matrix.boundaryCoeffs_),
+    source_(matrix.source_)
+{}
+
+
 // * * * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * //
 
 template<class Type>
@@ -45,43 +54,44 @@ void fvMatrix<Type>::buildBoundaryCoeffs(int patch, int face, Type coeff)
 
 
 template<class Type>
-linearSolver::SolverPerformance fvMatrix<Type>::solve
-(
-    const linearSolver& solver
-)
+void fvMatrix<Type>::addSource(int cell, const Type &value)
 {
-    auto totalSource = source_;
-    auto diagOriginal = this->diag();
-
-    for (int p=0; p<internalCoeffs_.size(); p++)
-    {
-        const Patch& patch = psi_.mesh().patches().at(p);
-
-        for (int f=0; f<internalCoeffs_[p].size(); f++)
-        {
-            int owner = patch.faceCells(f);
-
-            auto s = totalSource.get(owner);
-            totalSource.set(owner, s + boundaryCoeffs_.at(p).get(f));
-            this->buildDiag(owner, internalCoeffs_.at(p).get(f));
-        }
-    }
-
-    auto result = solver.solve(*this, psi_.fieldList(), totalSource.field());
-    this->diagList() = diagOriginal;
-
-    psi_.correctBoundaryConditions();
-
-    return result;
+    source_.set(cell, source_.get(cell) + value);
 }
 
 
 template<class Type>
-linearSolver::SolverPerformance fvMatrix<Type>::solve
-(
-    const Dictionary& dict
-)
+void fvMatrix<Type>::clearSource()
 {
-    const std::unique_ptr<linearSolver> solver = linearSolver::New(dict);
-    return solve(*solver);
+    for (int k=0; k<source_.size(); k++)
+                source_.set(k, pTraits<Type>::zero);
+}
+
+
+template<class Type>
+fvMatrix<Type> fvMatrix<Type>::correct()
+{
+    fvMatrix copy(*this);
+
+    for (int p = 0; p < internalCoeffs_.size(); p++)
+    {
+        const Patch& patch = psi_.mesh().patch(p);
+
+        for (int f = 0; f < internalCoeffs_[p].size(); f++)
+        {
+            int owner = patch.faceCells(f);
+
+            copy.source_[owner] += boundaryCoeffs_[p][f];
+            copy.buildDiag(owner, internalCoeffs_[p][f]);
+        }
+    }
+
+    return copy;
+}
+
+
+template<class Type>
+const std::vector<double>& fvMatrix<Type>::component(int n) const
+{
+    
 }

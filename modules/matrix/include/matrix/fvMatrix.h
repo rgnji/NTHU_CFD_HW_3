@@ -1,8 +1,7 @@
 #ifndef fvMatrix_H
 #define fvMatrix_H
 
-#include "utility/lduMatrix.h"
-#include "linearSolver/linearSolver.h"
+#include "lduMatrix.h"
 #include "utility/pTraits.h"
 #include <vector>
 
@@ -44,6 +43,9 @@ public:
 
         // Allow manipulation of psi
         fvMatrix(volField<Type>& psi);
+
+        // Copy constructor
+        fvMatrix(fvMatrix& matrix);
         
 
     // Member Functions
@@ -61,27 +63,20 @@ public:
         void buildBoundaryCoeffs(int patch, int face, Type coeff);
 
         // Add a value to the right-hand side of one cell
-        void addSource(int cell, const Type& value)
-        {
-            source_.set(cell, source_.get(cell) + value);
-        }
+        void addSource(int cell, const Type& value);
 
         // Reset the right-hand side (boundary coefficients are kept)
-        void clearSource()
-        {
-            for (int k=0; k<source_.size(); k++)
-                source_.set(k, pTraits<Type>::zero);
-        }
+        void clearSource();
 
-        // Solve lduMatrix
-        linearSolver::SolverPerformance solve(const linearSolver& solver);
+        // Add boundary contribution to the lduMatrix
+        fvMatrix correct();
 
-        // Create solver from dictionary
-        linearSolver::SolverPerformance solve(const Dictionary& dict);
+        // Return n-th component of the source
+        const std::vector<double>& component(int n) const;
 };
 
 
-#include "utilHeader/fvMatrix.tpp"
+#include "fvMatrix.tpp"
 
 
 #endif
