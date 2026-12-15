@@ -2,6 +2,9 @@
 #define Vector_H
 
 
+#include <cmath>
+
+
 struct Vector
 {
     double x,y;
@@ -62,6 +65,12 @@ struct Vector
         return v1.x * v2.x + v1.y * v2.y;
     }
 };
+
+
+inline double mag(const Vector& v)
+{
+    return std::sqrt(v.x * v.x + v.y * v.y);
+}
 
 
 #endif

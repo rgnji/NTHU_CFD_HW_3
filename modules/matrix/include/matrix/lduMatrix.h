@@ -70,11 +70,6 @@ public:
 
     // Member functions
 
-        // Build LDU coefficients
-        void buildDiag(int center, double coeff);
-        void buildLower(int f, double coeff);
-        void buildUpper(int f, double coeff);
-
         // Return coefficients
         const std::vector<double>& diag() const
         {
@@ -88,7 +83,15 @@ public:
         {
             return lower_;
         }
+        std::vector<double>& lowerList()
+        {
+            return lower_;
+        }
         const std::vector<double>& upper() const
+        {
+            return upper_;
+        }
+        std::vector<double>& upperList()
         {
             return upper_;
         }

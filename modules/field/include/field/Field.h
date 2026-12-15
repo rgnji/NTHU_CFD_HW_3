@@ -60,6 +60,11 @@ public:
             return field_.at(a);
         }
 
+        const Type& operator[](const int& a) const
+        {
+            return field_.at(a);
+        }
+
 
     // Global operators
 

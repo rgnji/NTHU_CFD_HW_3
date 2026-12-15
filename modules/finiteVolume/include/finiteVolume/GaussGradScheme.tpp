@@ -1,98 +1,75 @@
 #pragma once
 
-#include "GaussGradScheme.h"
-#include "interpolation/linear.h"
+#include "finiteVolume/GaussGradScheme.h"
+#include "finiteVolume/linear.h"
 #include "utility/orthoSquareMesh.h"
+#include "utility/pTraits.h"
 
 
 template<class Type>
-GaussGradScheme<Type>::GaussGradScheme()
+GaussGradScheme<Type>::GaussGradScheme
+(
+    const orthoSquareMesh& mesh,
+    const surfaceField<Type>& faceFlux
+)
 :
-    scheme_(interpolationScheme::linear<Type>())
+    mesh_(mesh),
+    scheme_(interpolationScheme::linear<Type>(mesh, faceFlux))
 {}
 
 
 template<class Type>
-volField<Type> GaussGradScheme<Type>::calcGrad(const volField<Type> &field) 
-const
+volField<typename pTraits<Type>::ascend> GaussGradScheme<Type>::calcGrad
+(
+    const volField<Type> &vsf
+) const
 {
-    const orthoSquareMesh& mesh(field.mesh());
-    volField<Type> grad(mesh, 0.0);
+    surfaceField<Type> ssf = scheme_.interpolate(vsf);
 
-    surfaceField<double> weights = scheme_.weights(field);
-
-    for (int f = 0; f < mesh.nInternalFaces(); f++)
-    {
-        int owner = mesh.owner(f);
-        int nbr = mesh.neighbor(f);
-        double valueOwner = field[owner];
-        double valueNbr = field[nbr];
-
-        Type value = valueOwner * weights[f] + valueNbr * (1 - weights[f]);
-        
-        // Outer product
-        grad[owner] += mesh.Sf(f) * value;
-        grad[nbr] += mesh.Sf(f) * value;
-    }
-
-    for (int p = 0; p < mesh.nPatches(); p++)
-    {
-        const Patch& patch = mesh.patch(p);
-        const PatchField<Type>& pf = field.boundary(p);
-
-        for (int f = 0; f < patch.nFaces(); f++)
-        {
-            int owner = patch.faceCells(f);
-
-            // Outer product
-            grad[owner] += mesh.Sf(f) * pf[f];
-        }
-    }
-
-    for (int c = 0; c < mesh.nCells(); c++)
-    {
-        grad[c] /= mesh.V(c);
-    }
-
-    return grad;
+    return gradf(ssf);
 }
 
 
 template<class Type>
-surfaceField<Type> GaussGradScheme<Type>::gradf(const volField<Type>& field) const
+volField<typename pTraits<Type>::ascend> GaussGradScheme<Type>::gradf
+(
+    const surfaceField<Type>& ssf
+) const
 {
-    const orthoSquareMesh& mesh(field.mesh());
-    surfaceField<Type> grad(mesh, 0.0);
+    volField<typename pTraits<Type>::ascend> volGrad
+    (
+        mesh_, 
+        pTraits<typename pTraits<Type>::ascend>::zero
+    );
 
-    surfaceField<double> weights = scheme_.weights(field);
-
-    for (int f = 0; f < mesh.nInternalFaces(); f++)
+    for (int f = 0; f < mesh_.nInternalFaces(); f++)
     {
-        int owner = mesh.owner(f);
-        int nbr = mesh.neighbor(f);
-        double valueOwner = field[owner];
-        double valueNbr = field[nbr];
+        int owner = mesh_.owner(f);
+        int nbr = mesh_.neighbor(f);
 
-        Type value = valueOwner * weights[f] + valueNbr * (1 - weights[f]);
-        
-        grad[f] += value * mesh.deltaCoeffs(f);
+        typename pTraits<Type>::ascend flux = ssf[f] * mesh_.Sf(f);
+
+        volGrad[owner] += flux;
+        volGrad[nbr] += - flux;
     }
 
-    for (int p = 0; p < mesh.nPatches(); p++)
+    for (int p = 0; p < mesh_.nPatches(); p++)
     {
-        const Patch& patch = mesh.patch(p);
-        const PatchField<Type>& pf = field.boundary(p);
-        const int& start = patch.startFace();
+        const Patch& patch = mesh_.patch(p);
+        const int start = patch.startFace();
 
         for (int f = 0; f < patch.nFaces(); f++)
         {
             int owner = patch.faceCells(f);
 
-            grad[f] +=
-                field[owner] * pf.gradientInternalCoeffs()[f]
-              + pf.gradientBoundaryCoeffs()[f];
+            volGrad[owner] += ssf[start + f] * mesh_.Sf(start + f);
         }
     }
 
-    return grad;
+    for (int c = 0; c < mesh_.nCells(); c++)
+    {
+        volGrad[c] /= mesh_.V(c);
+    }
+
+    return volGrad;
 }

@@ -1,8 +1,9 @@
 #pragma once
 
-#include "fvMatrix.h"
+#include "matrix/fvMatrix.h"
 #include "field/Field.h"
 #include "field/volField.h"
+#include "utility/orthoSquareMesh.h"
 #include "utility/pTraits.h"
 #include "utility/Patch.h"
 
@@ -40,58 +41,61 @@ fvMatrix<Type>::fvMatrix(fvMatrix<Type>& matrix)
 // * * * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * //
 
 template<class Type>
-void fvMatrix<Type>::buildInternalCoeffs(int patch, int face, Type coeff)
-{
-    internalCoeffs_[patch][face] += coeff;
-}
-
-
-template<class Type>
-void fvMatrix<Type>::buildBoundaryCoeffs(int patch, int face, Type coeff)
-{
-    boundaryCoeffs_[patch][face] += coeff;
-}
-
-
-template<class Type>
-void fvMatrix<Type>::addSource(int cell, const Type &value)
-{
-    source_.set(cell, source_.get(cell) + value);
-}
-
-
-template<class Type>
 void fvMatrix<Type>::clearSource()
 {
     for (int k=0; k<source_.size(); k++)
-                source_.set(k, pTraits<Type>::zero);
+        source_.set(k, pTraits<Type>::zero);
 }
 
 
 template<class Type>
-fvMatrix<Type> fvMatrix<Type>::correct()
+void fvMatrix<Type>::saveDiag()
 {
-    fvMatrix copy(*this);
+    copyDiag_ = this->diag();
+}
 
-    for (int p = 0; p < internalCoeffs_.size(); p++)
+
+template<class Type>
+void fvMatrix<Type>::correctCmpt(int n)
+{
+    this->diagList() = copyDiag_;
+
+    const orthoSquareMesh& mesh = psi_.mesh();
+
+    for (int p = 0; p < mesh.nPatches(); p++)
     {
-        const Patch& patch = psi_.mesh().patch(p);
+        const Patch& patch = mesh.patch(p);
 
-        for (int f = 0; f < internalCoeffs_[p].size(); f++)
+        for (int f = 0; f < patch.nFaces(); f++)
         {
             int owner = patch.faceCells(f);
 
-            copy.source_[owner] += boundaryCoeffs_[p][f];
-            copy.buildDiag(owner, internalCoeffs_[p][f]);
+            this->diagList()[owner] += 
+                pTraits<Type>::component(internalCoeffs_[p][f], n);
         }
     }
-
-    return copy;
 }
 
 
 template<class Type>
-const std::vector<double>& fvMatrix<Type>::component(int n) const
+Field<Type> fvMatrix<Type>::sourceCmpt(int n) const
 {
-    
+    const orthoSquareMesh& mesh = psi_.mesh();
+    Field<Type> nCmpt(source_.size());
+
+    for (int p = 0; p < mesh.nPatches(); p++)
+    {
+        const Patch& patch = mesh.patch(p);
+
+        for (int f = 0; f < patch.nFaces(); f++)
+        {
+            int owner = patch.faceCells(f);
+
+            nCmpt[owner] = 
+                source_[owner]
+              + pTraits<Type>::component(boundaryCoeffs_[p][f], n);
+        }
+    }
+
+    return nCmpt;
 }

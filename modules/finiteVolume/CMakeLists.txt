@@ -10,7 +10,6 @@ target_include_directories(finiteVolume PUBLIC
 
 target_link_libraries(finiteVolume PUBLIC
     field
-    interpolation
-    linearSolver
     utility
+    matrix
 )

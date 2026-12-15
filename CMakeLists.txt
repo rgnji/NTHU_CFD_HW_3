@@ -15,7 +15,6 @@ add_subdirectory(modules/linearSolver)
 add_subdirectory(modules/diffusionScheme)
 add_subdirectory(modules/convectionScheme)
 add_subdirectory(modules/boundaryCondition)
-add_subdirectory(modules/interpolation)
 add_subdirectory(modules/finiteVolume)
 add_subdirectory(modules/matrix)
 

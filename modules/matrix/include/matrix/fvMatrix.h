@@ -1,8 +1,7 @@
 #ifndef fvMatrix_H
 #define fvMatrix_H
 
-#include "lduMatrix.h"
-#include "utility/pTraits.h"
+#include "matrix/lduMatrix.h"
 #include <vector>
 
 
@@ -24,17 +23,20 @@ class fvMatrix
 {
     // Private Data
 
-        // Field reference
+        //- Field reference
         volField<Type>& psi_;
 
-        // Coefficients for boundary cells
+        //- Coefficients for boundary cells
         std::vector<Field<Type>> internalCoeffs_;
 
-        // Coefficients for boundary faces
+        //- Coefficients for boundary faces
         std::vector<Field<Type>> boundaryCoeffs_;
 
-        // Right-hand side without boundary contribution
+        //- Right-hand side without boundary contribution
         Field<Type> source_;
+
+        //- Internal diagnal copy
+        std::vector<Type> copyDiag_;
 
 
 public:
@@ -56,27 +58,57 @@ public:
             return psi_;
         }
 
-        // Build internal coefficients
-        void buildInternalCoeffs(int patch, int face, Type coeff);
+        //- Constant reference of internalCoeffs
+        const std::vector<Field<Type>>& internalCoeffs() const
+        {
+            return internalCoeffs_;
+        }
 
-        // Build boundary coefficients
-        void buildBoundaryCoeffs(int patch, int face, Type coeff);
+        //- Editable reference
+        std::vector<Field<Type>>& internalCoeffsList()
+        {
+            return internalCoeffs_;
+        }
 
-        // Add a value to the right-hand side of one cell
-        void addSource(int cell, const Type& value);
+        //- Constant reference of boundaryCoeffs
+        const std::vector<Field<Type>>& boundaryCoeffs() const
+        {
+            return boundaryCoeffs_;
+        }
 
-        // Reset the right-hand side (boundary coefficients are kept)
+        //- Editable reference
+        std::vector<Field<Type>>& boundaryCoeffsList()
+        {
+            return boundaryCoeffs_;
+        }
+
+        //- Constant reference of source
+        const Field<Type>& source() const
+        {
+            return source_;
+        }
+
+        //- Editable reference
+        Field<Type>& sourceList()
+        {
+            return source_;
+        }
+
+        //- Reset the right-hand side (boundary coefficients are kept)
         void clearSource();
 
-        // Add boundary contribution to the lduMatrix
-        fvMatrix correct();
+        //- Store the diagnal of the internal contribution
+        void saveDiag();
 
-        // Return n-th component of the source
-        const std::vector<double>& component(int n) const;
+        //- Add the n-th component of boundary contribution to the diagnal
+        void correctCmpt(int n);
+
+        //- Return the n-th component of the source
+        Field<Type> sourceCmpt(int n) const;
 };
 
 
-#include "fvMatrix.tpp"
+#include "matrix/fvMatrix.tpp"
 
 
 #endif

@@ -13,6 +13,7 @@ template<> struct pTraits<double>
     static constexpr double zero = 0.0;
     static constexpr double one = 1.0;
     static constexpr int nComponents = 1;
+    using ascend = Vector;
 
     static double& component(double& value, int n)
     {
@@ -25,6 +26,7 @@ template<> struct pTraits<Vector>
     static constexpr Vector zero{0.0, 0.0};
     static constexpr Vector one{1.0, 1.0};
     static constexpr int nComponents = 2;
+    using ascend = Tensor;
 
     static double& component(Vector& value, int n)
     {
@@ -46,6 +48,7 @@ template<> struct pTraits<Tensor>
     static constexpr Tensor zero{0.0, 0.0, 0.0, 0.0};
     static constexpr Tensor one{1.0, 1.0, 1.0, 1.0};
     static constexpr int nComponents = 4;
+    using ascend = Tensor;
 
     static double& component(Tensor& value, int n)
     {
