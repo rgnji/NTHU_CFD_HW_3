@@ -75,7 +75,7 @@ public:
     // Member Functions
 
         //- Calculate weights
-        surfaceField<double> weights() const
+        const surfaceField<double>& weights() const
         {
             return weights_;
         }

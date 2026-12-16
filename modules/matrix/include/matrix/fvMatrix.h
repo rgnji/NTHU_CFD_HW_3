@@ -16,6 +16,67 @@ template<class Type>
 class volField;
 
 
+// Forward declaration of friend operators
+template<class Type>
+class fvMatrix;
+
+template<class Type>
+fvMatrix<Type> operator+
+(
+    const fvMatrix<Type>& A,
+    const fvMatrix<Type>& B
+);
+
+template<class Type>
+fvMatrix<Type> operator+
+(
+    fvMatrix<Type>&& A,
+    const fvMatrix<Type>& B
+);
+
+template<class Type>
+fvMatrix<Type> operator+
+(
+    const fvMatrix<Type>& A,
+    fvMatrix<Type>&& B
+);
+
+template<class Type>
+fvMatrix<Type> operator+
+(
+    fvMatrix<Type>&& A,
+    fvMatrix<Type>&& B
+);
+
+template<class Type>
+fvMatrix<Type> operator-
+(
+    const fvMatrix<Type>& A,
+    const fvMatrix<Type>& B
+);
+
+template<class Type>
+fvMatrix<Type> operator-
+(
+    fvMatrix<Type>&& A,
+    const fvMatrix<Type>& B
+);
+
+template<class Type>
+fvMatrix<Type> operator-
+(
+    const fvMatrix<Type>& A,
+    fvMatrix<Type>&& B
+);
+
+template<class Type>
+fvMatrix<Type> operator-
+(
+    fvMatrix<Type>&& A,
+    fvMatrix<Type>&& B
+);
+
+
 template<class Type>
 class fvMatrix
 :
@@ -105,6 +166,68 @@ public:
 
         //- Return the n-th component of the source
         Field<Type> sourceCmpt(int n) const;
+
+
+    // Member Operators
+
+        fvMatrix& operator+=(const fvMatrix& B);
+
+        fvMatrix& operator-=(const fvMatrix& B);
+
+
+    // Friend Operators
+
+        //- lvalue + lvalue
+        friend fvMatrix operator+
+        (
+            const fvMatrix& A,
+            const fvMatrix& B
+        );
+
+        //- rvalue + lvalue
+        friend fvMatrix operator+
+        (
+            fvMatrix&& A,
+            const fvMatrix& B
+        );
+
+        //- lvalue + rvalue
+        friend fvMatrix operator+
+        (
+            const fvMatrix& A,
+            fvMatrix&& B
+        );
+
+        //- rvalue + rvalue
+        friend fvMatrix operator+
+        (
+            fvMatrix&& A,
+            fvMatrix&& B
+        );
+
+        friend fvMatrix operator-
+        (
+            const fvMatrix& A,
+            const fvMatrix& B
+        );
+
+        friend fvMatrix operator-
+        (
+            fvMatrix&& A,
+            const fvMatrix& B
+        );
+
+        friend fvMatrix operator-
+        (
+            const fvMatrix& A,
+            fvMatrix&& B
+        );
+
+        friend fvMatrix operator-
+        (
+            fvMatrix&& A,
+            fvMatrix&& B
+        );
 };
 
 

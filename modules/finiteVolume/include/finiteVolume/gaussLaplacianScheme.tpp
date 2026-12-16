@@ -8,7 +8,9 @@
 template<class Type>
 gaussLaplacianScheme<Type>::gaussLaplacianScheme
 (
-    const orthoSquareMesh& mesh
+    const orthoSquareMesh& mesh,
+    const surfaceField<Type>& faceFlux,
+    const Dictionary& dict
 )
 :
     mesh_(mesh)

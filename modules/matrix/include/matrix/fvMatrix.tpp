@@ -99,3 +99,12 @@ Field<Type> fvMatrix<Type>::sourceCmpt(int n) const
 
     return nCmpt;
 }
+
+
+// * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
+
+template<class Type>
+fvMatrix<Type>& fvMatrix<Type>::operator+=(const fvMatrix<Type> &B)
+{
+    
+}

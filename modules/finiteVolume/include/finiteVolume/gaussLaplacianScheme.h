@@ -8,6 +8,9 @@
 #include "matrix/fvMatrix.h"
 
 
+class Dictionary;
+
+
 template<class Type>
 class gaussLaplacianScheme
 {
@@ -24,13 +27,15 @@ public:
         //- Construct from field and mesh
         gaussLaplacianScheme
         (
-            const orthoSquareMesh& mesh
+            const orthoSquareMesh& mesh,
+            const surfaceField<Type>& faceFlux,
+            const Dictionary& dict
         );
 
 
     // Member Functions
 
-        //- Calculate coefficients
+        //- Implicit laplacian
         fvMatrix<Type> fvmLaplacian
         (
             const surfaceField<Type>& phi,
