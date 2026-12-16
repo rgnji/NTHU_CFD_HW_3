@@ -108,7 +108,7 @@ public:
         fvMatrix(volField<Type>& psi);
 
         // Copy constructor
-        fvMatrix(fvMatrix& matrix);
+        fvMatrix(fvMatrix& matrix, bool copy = true);
         
 
     // Member Functions
@@ -166,6 +166,9 @@ public:
 
         //- Return the n-th component of the source
         Field<Type> sourceCmpt(int n) const;
+
+        //- Multiply all the coefficients with -1
+        fvMatrix& negate();
 
 
     // Member Operators

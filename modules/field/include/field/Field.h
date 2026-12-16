@@ -2,7 +2,10 @@
 #define Field_H
 
 #include "utility/pTraits.h"
+#include <cstddef>
 #include <vector>
+#include <functional>
+#include <algorithm>
 
 
 template<class Type>
@@ -19,11 +22,17 @@ public:
 
     // Constructor
 
-        // Construct from field
+        //- Construct from field
         Field(const std::vector<Type>& field);
 
-        // Construct from size and initial value
+        //- Construct from size and initial value
         Field(int size, const Type& value = pTraits<Type>::zero);
+
+        //- Copy constructor
+        Field(const Field& field);
+
+        //- Default constructor
+        Field() = default;
 
 
     // Member functions
@@ -52,6 +61,9 @@ public:
             return field_;
         }
 
+        //- Multiply field with -1
+        Field& negate();
+
 
     // Member operators
     
@@ -63,6 +75,34 @@ public:
         const Type& operator[](const int& a) const
         {
             return field_.at(a);
+        }
+
+        Field& operator+=(const Field& field)
+        {
+            const std::size_t n = field.size();
+            const Type* __restrict__ pfield = field.field_.data();
+            Type* __restrict__ pthis = field_.data();
+
+            for (int i = 0; i < n; i++)
+            {
+                pthis[i] += pfield[i];
+            }
+
+            return *this;
+        }
+
+        Field& operator-=(const Field& field)
+        {
+            const std::size_t n = field.size();
+            const Type* __restrict__ pfield = field.field_.data();
+            Type* __restrict__ pthis = field_.data();
+
+            for (int i = 0; i < n; i++)
+            {
+                pthis[i] -= pfield[i];
+            }
+
+            return *this;
         }
 
 
@@ -107,6 +147,88 @@ public:
                 x /= s;
             }
             return out;
+        }
+
+        friend Field operator+
+        (
+            const Field& A,
+            const Field& B
+        )
+        {
+            Field C(A);
+            return C += B;
+        }
+
+        friend Field operator+
+        (
+            Field&& A,
+            const Field& B
+        )
+        {
+            return std::move(A += B);
+        }
+
+        friend Field operator+
+        (
+            const Field& A,
+            Field&& B
+        )
+        {
+            return std::move(B += A);
+        }
+
+        friend Field operator+
+        (
+            Field&& A,
+            Field&& B
+        )
+        {
+            return std::move(A += B);
+        }
+
+        friend Field operator-
+        (
+            const Field& A,
+            const Field& B
+        )
+        {
+            Field C(A);
+            return C -= B;
+        }
+
+        friend Field operator-
+        (
+            Field&& A,
+            const Field& B
+        )
+        {
+            return std::move(A -= B);
+        }
+
+        friend Field operator-
+        (
+            const Field& A,
+            Field&& B
+        )
+        {
+            B -= A;
+            std::transform
+            (
+                B.field_.begin(),
+                B.field_.end(),
+                B.field_.begin(),
+                std::negation<Type>{}
+            );
+            return std::move(B);
+        }
+
+        friend Field operator-
+        (
+            Field&& A,
+            Field&& B
+        )
+        {
+            return std::move(A -= B);
         }
 };
 

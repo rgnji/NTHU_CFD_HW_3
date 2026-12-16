@@ -81,10 +81,11 @@ void lduMatrix::buildLduAddressing()
 }
 
 
+template<class T>
 void lduMatrix::addInPlace
 (
-	std::vector<double> &A, 
-	const std::vector<double> &B
+	std::vector<T> &A, 
+	const std::vector<T> &B
 )
 {
 	if (A.empty())
@@ -105,10 +106,11 @@ void lduMatrix::addInPlace
 }
 
 
+template<class T>
 void lduMatrix::subInPlace
 (
-	std::vector<double> &A, 
-	const std::vector<double> &B
+	std::vector<T> &A, 
+	const std::vector<T> &B
 )
 {
 	if (A.empty())
@@ -136,10 +138,11 @@ void lduMatrix::subInPlace
 }
 
 
-std::vector<double> lduMatrix::addNew
+template<class T>
+std::vector<T> lduMatrix::addNew
 (
-	const std::vector<double> &A, 
-	const std::vector<double> &B
+	const std::vector<T> &A, 
+	const std::vector<T> &B
 )
 {
 	if (A.empty()) return B;
@@ -161,10 +164,11 @@ std::vector<double> lduMatrix::addNew
 }
 
 
-std::vector<double> lduMatrix::subNew
+template<class T>
+std::vector<T> lduMatrix::subNew
 (
-	const std::vector<double> &A, 
-	const std::vector<double> &B
+	const std::vector<T> &A, 
+	const std::vector<T> &B
 )
 {
 	if (A.empty())
@@ -273,9 +277,9 @@ lduMatrix& lduMatrix::negate()
 
 lduMatrix& lduMatrix::operator+=(const lduMatrix &B)
 {
-	addInPlace(diag_, B.diag_);
-	addInPlace(lower_, B.lower_);
-	addInPlace(upper_, B.upper_);
+	addInPlace<double>(diag_, B.diag_);
+	addInPlace<double>(lower_, B.lower_);
+	addInPlace<double>(upper_, B.upper_);
 
 	return *this;
 }
@@ -283,9 +287,9 @@ lduMatrix& lduMatrix::operator+=(const lduMatrix &B)
 
 lduMatrix& lduMatrix::operator-=(const lduMatrix &B)
 {
-	subInPlace(diag_, B.diag_);
-	subInPlace(lower_, B.lower_);
-	subInPlace(upper_, B.upper_);
+	subInPlace<double>(diag_, B.diag_);
+	subInPlace<double>(lower_, B.lower_);
+	subInPlace<double>(upper_, B.upper_);
 
 	return *this;
 }
@@ -301,9 +305,9 @@ lduMatrix operator+
 {
 	lduMatrix C(A, false);
 
-	C.diag_ = lduMatrix::addNew(A.diag_, B.diag_);
-	C.lower_ = lduMatrix::addNew(A.lower_, B.lower_);
-	C.upper_ = lduMatrix::addNew(A.upper_, B.upper_);
+	C.diag_ = lduMatrix::addNew<double>(A.diag_, B.diag_);
+	C.lower_ = lduMatrix::addNew<double>(A.lower_, B.lower_);
+	C.upper_ = lduMatrix::addNew<double>(A.upper_, B.upper_);
 
 	return C;
 }
@@ -350,9 +354,9 @@ lduMatrix operator-
 {
 	lduMatrix C(A, false);
 
-	C.diag_ = lduMatrix::subNew(A.diag_, B.diag_);
-	C.lower_ = lduMatrix::subNew(A.lower_, B.lower_);
-	C.upper_ = lduMatrix::subNew(A.upper_, B.upper_);
+	C.diag_ = lduMatrix::subNew<double>(A.diag_, B.diag_);
+	C.lower_ = lduMatrix::subNew<double>(A.lower_, B.lower_);
+	C.upper_ = lduMatrix::subNew<double>(A.upper_, B.upper_);
 
 	return C;
 }

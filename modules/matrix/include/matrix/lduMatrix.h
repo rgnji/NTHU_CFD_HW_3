@@ -110,32 +110,41 @@ class lduMatrix
         //- Build the addressing from field
         void buildLduAddressing();
 
+
+protected:
+
+    // Protected Member Functions
+
         //- Add two vector in place
+        template<class T>
         static void addInPlace
         (
-            std::vector<double>& A,
-            const std::vector<double>& B
+            std::vector<T>& A,
+            const std::vector<T>& B
         );
 
         //- Subtract two vector in place
+        template<class T>
         static void subInPlace
         (
-            std::vector<double>& A,
-            const std::vector<double>& B
+            std::vector<T>& A,
+            const std::vector<T>& B
         );
 
         //- Add two vectors and return a new vector, avoiding pre-reset cost
-        static std::vector<double> addNew
+        template<class T>
+        static std::vector<T> addNew
         (
-            const std::vector<double>& A,
-            const std::vector<double>& B
+            const std::vector<T>& A,
+            const std::vector<T>& B
         );
 
         //- Subtract two vectors and return a new vector, avoiding pre-reset cost
-        static std::vector<double> subNew
+        template<class T>
+        static std::vector<T> subNew
         (
-            const std::vector<double>& A,
-            const std::vector<double>& B
+            const std::vector<T>& A,
+            const std::vector<T>& B
         );
    
 
