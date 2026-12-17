@@ -264,9 +264,9 @@ void orthoSquareMesh::buildDeltaCoeffs()
 
     for (int k=0; k<patches_.size(); k++)
     {
-        deltaCoeffs_.insert
+        deltaCoeffs_.fieldList().insert
         (
-            deltaCoeffs_.end(),
+            deltaCoeffs_.fieldList().end(),
             patches_[k].deltaCoeffs().begin(),
             patches_[k].deltaCoeffs().end()
         );

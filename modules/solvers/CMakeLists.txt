@@ -10,8 +10,5 @@ target_include_directories(solvers PUBLIC
 
 
 target_link_libraries(solvers PUBLIC
-    matrix
-    linearSolver
     finiteVolume
-    field
 )

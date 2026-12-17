@@ -1,10 +1,10 @@
 #ifndef orthoSquareMesh_H
 #define orthoSquareMesh_H
 
+#include "field/Field.h"
 #include "utility/Vector.h"
 #include "utility/Dictionary.h"
 #include "utility/Patch.h"
-#include <vector>
 #include <string>
 
 
@@ -25,46 +25,46 @@ class orthoSquareMesh
             int nCells_;
 
             // Points
-            std::vector<Vector> points_;
+            Field<Vector> points_;
 
             // Faces(2 points form a face in 2D meshes)
-            std::vector<std::vector<int>> faces_;
+            Field<Field<int>> faces_;
 
             // Cell of smaller index in a pair
-            std::vector<int> owner_;
+            Field<int> owner_;
 
             // Cell of larger index in a pair
-            std::vector<int> neighbor_;
+            Field<int> neighbor_;
 
             // Patch information
-            std::vector<Patch> patches_;
+            Field<Patch> patches_;
 
 
         // Derived Data
 
             // Cell centers
-            std::vector<Vector> C_;
+            Field<Vector> C_;
 
             // Cell volume
-            std::vector<double> V_;
+            Field<double> V_;
 
             // Face centers
-            std::vector<Vector> Cf_;
+            Field<Vector> Cf_;
 
             // Face normal
-            std::vector<Vector> Sf_;
+            Field<Vector> Sf_;
 
             // Face size
-            std::vector<double> magSf_;
+            Field<double> magSf_;
 
             // Reciprocal of cell center distance (include boundary)
-            std::vector<double> deltaCoeffs_;
+            Field<double> deltaCoeffs_;
 
             // Interpolation weights
-            // std::vector<double> weights_;
+            // Field<double> weights_;
 
             // Vector between cell centers for non-orthogonal correction
-            // std::vector<Vector> delta_;
+            // Field<Vector> delta_;
 
 
     // Private Member Functions
@@ -126,93 +126,93 @@ public:
         }
 
         // Return patch information
-        const std::vector<Patch>& patches() const
+        const Field<Patch>& patches() const
         {
             return patches_;
         }
         const Patch& patch(int pNumber) const
         {
-            return patches_.at(pNumber);
+            return patches_[pNumber];
         }
         const Patch& findPatch(std::string name) const;
 
         // Reference of basic data
-        const std::vector<Vector>& points() const
+        const Field<Vector>& points() const
         {
             return points_;
         }
-        const std::vector<std::vector<int>>& faces() const
+        const Field<Field<int>>& faces() const
         {
             return faces_;
         }
-        const std::vector<int>& owner() const
+        const Field<int>& owner() const
         {
             return owner_;
         }
         int owner(int face) const
         {
-            return owner_.at(face);
+            return owner_[face];
         }
-        const std::vector<int>& neighbor() const
+        const Field<int>& neighbor() const
         {
             return neighbor_;
         }
         int neighbor(int face) const
         {
-            return neighbor_.at(face);
+            return neighbor_[face];
         }
 
         // Reference of derived data
-        const std::vector<Vector>& C() const
+        const Field<Vector>& C() const
         {
             return C_;
         }
         Vector C(int cell) const
         {
-            return C_.at(cell);
+            return C_[cell];
         }
-        const std::vector<double>& V() const
+        const Field<double>& V() const
         {
             return V_;
         }
         double V(int cell) const
         {
-            return V_.at(cell);
+            return V_[cell];
         }
-        const std::vector<Vector>& Cf() const
+        const Field<Vector>& Cf() const
         {
             return Cf_;
         }
         Vector Cf(int face) const
         {
-            return Cf_.at(face);
+            return Cf_[face];
         }
-        const std::vector<Vector>& Sf() const
+        const Field<Vector>& Sf() const
         {
             return Sf_;
         }
         Vector Sf(int face) const
         {
-            return Sf_.at(face);
+            return Sf_[face];
         }
-        const std::vector<double>& magSf() const
+        const Field<double>& magSf() const
         {
             return magSf_;
         }
         double magSf(int face) const
         {
-            return magSf_.at(face);
+            return magSf_[face];
         }
-        const std::vector<double>& deltaCoeffs() const
+        const Field<double>& deltaCoeffs() const
         {
             return deltaCoeffs_;
         }
         double deltaCoeffs(int face) const
         {
-            return deltaCoeffs_.at(face);
+            return deltaCoeffs_[face];
         }
-        // const std::vector<double>& weights() const;
-        // const std::vector<Vector>& delta() const;
+        // const Field<double>& weights() const;
+        // const Field<Vector>& delta() const;
 };
 
 
