@@ -2,19 +2,55 @@
 #define Field_H
 
 #include "utility/pTraits.h"
-#include <cstddef>
 #include <vector>
-#include <functional>
-#include <algorithm>
 
 
+// Forward declaration of friend operators
+template<class Type>
+class Field;
+
+template<class Type>
+Field<Type> operator*(const double& s, const Field<Type>& field);
+
+template<class Type>
+Field<Type> operator*(const Field<Type>& field, const double& s);
+
+template<class Type>
+Field<Type> operator/(const Field<Type>& field, const double& s);
+
+template<class Type>
+Field<Type> operator+(const Field<Type>& A, const Field<Type>& B);
+
+template<class Type>
+Field<Type> operator+(Field<Type>&& A, const Field<Type>& B);
+
+template<class Type>
+Field<Type> operator+(const Field<Type>& A, Field<Type>&& B);
+
+template<class Type>
+Field<Type> operator+(Field<Type>&& A, Field<Type>&& B);
+
+template<class Type>
+Field<Type> operator-(const Field<Type>& A, const Field<Type>& B);
+
+template<class Type>
+Field<Type> operator-(Field<Type>&& A, const Field<Type>& B);
+
+template<class Type>
+Field<Type> operator-(const Field<Type>& A, Field<Type>&& B);
+
+template<class Type>
+Field<Type> operator-(Field<Type>&& A, Field<Type>&& B);
+
+
+// Class Definition
 template<class Type>
 class Field
 {
-    // Element number
+    //- Element number
     int N_;
 
-    // 1D field object
+    //- 1D field object
     std::vector<Type> field_;
 
 
@@ -22,11 +58,11 @@ public:
 
     // Constructor
 
-        //- Construct from field
-        Field(const std::vector<Type>& field);
-
         //- Construct from size and initial value
         Field(int size, const Type& value = pTraits<Type>::zero);
+
+        //- Construct from component
+        Field(const std::vector<Type>& field);
 
         //- Copy constructor
         Field(const Field& field);
@@ -37,199 +73,76 @@ public:
 
     // Member functions
 
-        // Return total element number
-        int size() const;
-
-        // Setter
-        void set(int N, const Type value);
-
-        // Getter
-        Type get(int N) const;
-
-        // Determine field size
-        void resize(int size);
-
-        // Return the whole field
+        //- Return the whole field
         const std::vector<Type>& field() const
         {
             return field_;
         }
 
-        // Allow editting
+        //- Allow editting
         std::vector<Type>& fieldList()
         {
             return field_;
         }
+        
+        //- Return total element number
+        int size() const
+        {
+            return N_;
+        }
 
-        //- Multiply field with -1
-        Field& negate();
+        //- Setter
+        void set(int N, const Type value);
+
+        //- Getter
+        Type get(int N) const;
+
+        //- Determine field size
+        void resize(int size);
 
 
     // Member operators
     
-        Type& operator[](const int& a)
-        {
-            return field_.at(a);
-        }
+        Type& operator[](const int& a);
 
-        const Type& operator[](const int& a) const
-        {
-            return field_.at(a);
-        }
+        const Type& operator[](const int& a) const;
 
-        Field& operator+=(const Field& field)
-        {
-            const std::size_t n = field.size();
-            const Type* __restrict__ pfield = field.field_.data();
-            Type* __restrict__ pthis = field_.data();
+        Field& operator+=(const Field& field);
 
-            for (int i = 0; i < n; i++)
-            {
-                pthis[i] += pfield[i];
-            }
+        Field& operator-=(const Field& field);
 
-            return *this;
-        }
+        Field& operator*=(const double s);
 
-        Field& operator-=(const Field& field)
-        {
-            const std::size_t n = field.size();
-            const Type* __restrict__ pfield = field.field_.data();
-            Type* __restrict__ pthis = field_.data();
+        //- For lvalue
+        Field operator-() const &;
 
-            for (int i = 0; i < n; i++)
-            {
-                pthis[i] -= pfield[i];
-            }
-
-            return *this;
-        }
+        //- For rvalue
+        Field operator-() &&;
 
 
-    // Global operators
+    // Friend operators
 
-        friend Field operator*
-        (
-            const double& s,
-            const Field& field
-        )
-        {
-            Field out = field;
-            for(Type& x : out.field_)
-            {
-                x *= s;
-            }
-            return out;
-        }
-        friend Field operator*
-        (
-            const Field& field,
-            const double& s
-        )
-        {
-            Field out = field;
-            for(Type& x : out.field_)
-            {
-                x *= s;
-            }
-            return out;
-        }
+        friend Field operator*(const double& s,const Field& field);
 
-        friend Field operator/
-        (
-            const Field& field,
-            const double& s
-        )
-        {
-            Field out = field;
-            for(Type& x : out.field_)
-            {
-                x /= s;
-            }
-            return out;
-        }
+        friend Field operator*(const Field& field,const double& s);
 
-        friend Field operator+
-        (
-            const Field& A,
-            const Field& B
-        )
-        {
-            Field C(A);
-            return C += B;
-        }
+        friend Field operator/(const Field& field,const double& s);
 
-        friend Field operator+
-        (
-            Field&& A,
-            const Field& B
-        )
-        {
-            return std::move(A += B);
-        }
+        friend Field operator+(const Field& A, const Field& B);
 
-        friend Field operator+
-        (
-            const Field& A,
-            Field&& B
-        )
-        {
-            return std::move(B += A);
-        }
+        friend Field operator+(Field&& A, const Field& B);
 
-        friend Field operator+
-        (
-            Field&& A,
-            Field&& B
-        )
-        {
-            return std::move(A += B);
-        }
+        friend Field operator+(const Field& A, Field&& B);
+        
+        friend Field operator+(Field&& A, Field&& B);
+        
+        friend Field operator-(const Field& A, const Field& B);
 
-        friend Field operator-
-        (
-            const Field& A,
-            const Field& B
-        )
-        {
-            Field C(A);
-            return C -= B;
-        }
+        friend Field operator-(Field&& A, const Field& B);
+        
+        friend Field operator-(const Field& A, Field&& B);
 
-        friend Field operator-
-        (
-            Field&& A,
-            const Field& B
-        )
-        {
-            return std::move(A -= B);
-        }
-
-        friend Field operator-
-        (
-            const Field& A,
-            Field&& B
-        )
-        {
-            B -= A;
-            std::transform
-            (
-                B.field_.begin(),
-                B.field_.end(),
-                B.field_.begin(),
-                std::negation<Type>{}
-            );
-            return std::move(B);
-        }
-
-        friend Field operator-
-        (
-            Field&& A,
-            Field&& B
-        )
-        {
-            return std::move(A -= B);
-        }
+        friend Field operator-(Field&& A, Field&& B);
 };
 
 

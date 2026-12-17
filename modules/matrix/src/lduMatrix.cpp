@@ -1,8 +1,6 @@
 #include "matrix/lduMatrix.h"
 #include "utility/orthoSquareMesh.h"
 #include <cmath>
-#include <cstddef>
-#include <functional>
 #include <numeric>
 #include <algorithm>
 
@@ -11,9 +9,9 @@
 
 lduMatrix::lduMatrix(const orthoSquareMesh& mesh)
 :
-	diag_(mesh.nCells(), 0.0),
-	lower_(mesh.nInternalFaces(), 0.0),
-	upper_(mesh.nInternalFaces(), 0.0),
+	diag_(mesh.nCells()),
+	lower_(mesh.nInternalFaces()),
+	upper_(mesh.nInternalFaces()),
 	owner_(mesh.owner()),
 	neighbor_(mesh.neighbor()),
 	ownerStart_(mesh.nCells()+1, 0),
@@ -25,21 +23,40 @@ lduMatrix::lduMatrix(const orthoSquareMesh& mesh)
 }
 
 
-lduMatrix::lduMatrix(const lduMatrix& matrix, bool copy)
+lduMatrix::lduMatrix
+(
+	const Field<double>& diag,
+	const Field<double>& lower,
+	const Field<double>& upper,
+	const std::vector<int>& owner,
+	const std::vector<int>& neighbor,
+	const std::vector<int>& ownerStart,
+	const std::vector<int>& losortAddr,
+	const std::vector<int>& losortStart
+)
 :
+	diag_(diag),
+	lower_(lower),
+	upper_(upper),
+	owner_(owner),
+	neighbor_(neighbor),
+	ownerStart_(ownerStart),
+	losortAddr_(losortAddr),
+	losortStart_(losortStart)
+{}
+
+
+lduMatrix::lduMatrix(const lduMatrix& matrix)
+:
+	diag_(matrix.diag_),
+	lower_(matrix.lower_),
+	upper_(matrix.upper_),
 	owner_(matrix.owner_),
 	neighbor_(matrix.neighbor_),
 	ownerStart_(matrix.ownerStart_),
 	losortAddr_(matrix.losortAddr_),
 	losortStart_(matrix.losortStart_)
-{
-	if (copy)
-	{
-		diag_ = matrix.diag_;
-		lower_ = matrix.lower_;
-		upper_ = matrix.upper_;
-	}
-}
+{}
 
 
 // * * * * * * * * * * * * * Private Member Functions * * * * * * * * * * * *//
@@ -78,127 +95,6 @@ void lduMatrix::buildLduAddressing()
 	{
 		losortStart_[k + 1] += losortStart_[k];
 	}
-}
-
-
-template<class T>
-void lduMatrix::addInPlace
-(
-	std::vector<T> &A, 
-	const std::vector<T> &B
-)
-{
-	if (A.empty())
-	{
-		A = B;
-		return;
-	}
-	if (B.empty()) return;
-
-	const std::size_t n = B.size();
-	double* __restrict__ pA = A.data();
-	const double* __restrict__ pB = B.data();
-
-	for (std::size_t i = 0; i < n; i++)
-	{
-		A[i] += B[i];
-	}
-}
-
-
-template<class T>
-void lduMatrix::subInPlace
-(
-	std::vector<T> &A, 
-	const std::vector<T> &B
-)
-{
-	if (A.empty())
-	{
-		A.reserve(B.size());
-		std::transform
-		(
-			B.begin(),
-			B.end(),
-			A.begin(),
-			std::negate<double>{}
-		);
-		return;
-	}
-	if (B.empty()) return;
-
-	const std::size_t n = B.size();
-	double* __restrict__ pA = A.data();
-	const double* __restrict__ pB = B.data();
-
-	for (std::size_t i = 0; i < n; i++)
-	{
-		A[i] -= B[i];
-	}
-}
-
-
-template<class T>
-std::vector<T> lduMatrix::addNew
-(
-	const std::vector<T> &A, 
-	const std::vector<T> &B
-)
-{
-	if (A.empty()) return B;
-	if (B.empty()) return A;
-
-	const std::size_t n = A.size();
-	std::vector<double> C;
-	C.resize(n);
-
-	const double* __restrict__ pA = A.data();
-	const double* __restrict__ pB = B.data();
-	double* __restrict__ pC = C.data();
-
-	for (std::size_t i = 0; i < n; i++)
-	{
-		pC[i] = pA[i] + pB[i];
-	}
-	return C;
-}
-
-
-template<class T>
-std::vector<T> lduMatrix::subNew
-(
-	const std::vector<T> &A, 
-	const std::vector<T> &B
-)
-{
-	if (A.empty())
-	{
-		std::vector<double> C;
-		C.reserve(B.size());
-		std::transform
-		(
-			B.begin(),
-			B.end(),
-			C.begin(),
-			std::negate<double>{}
-		);
-		return C;
-	}
-	if (B.empty()) return A;
-
-	const std::size_t n = A.size();
-	std::vector<double> C;
-	C.resize(n);
-
-	const double* __restrict__ pA = A.data();
-	const double* __restrict__ pB = B.data();
-	double* __restrict__ pC = C.data();
-
-	for (std::size_t i = 0; i < n; i++)
-	{
-		pC[i] = pA[i] - pB[i];
-	}
-	return C;
 }
 
 
@@ -245,41 +141,13 @@ double lduMatrix::residualNorm
 }
 
 
-lduMatrix& lduMatrix::negate()
-{
-	std::transform
-	(
-		this->diag_.begin(), 
-		this->diag_.end(), 
-		this->diag_.begin(),
-		std::negate<double>{}
-	);
-	std::transform
-	(
-		this->lower_.begin(), 
-		this->lower_.end(), 
-		this->lower_.begin(),
-		std::negate<double>{}
-	);
-	std::transform
-	(
-		this->upper_.begin(), 
-		this->upper_.end(), 
-		this->upper_.begin(),
-		std::negate<double>{}
-	);
-
-	return *this;
-}
-
-
 // * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
 
 lduMatrix& lduMatrix::operator+=(const lduMatrix &B)
 {
-	addInPlace<double>(diag_, B.diag_);
-	addInPlace<double>(lower_, B.lower_);
-	addInPlace<double>(upper_, B.upper_);
+	diag_ += B.diag_;
+	lower_ += B.lower_;
+	upper_ += B.upper_;
 
 	return *this;
 }
@@ -287,109 +155,119 @@ lduMatrix& lduMatrix::operator+=(const lduMatrix &B)
 
 lduMatrix& lduMatrix::operator-=(const lduMatrix &B)
 {
-	subInPlace<double>(diag_, B.diag_);
-	subInPlace<double>(lower_, B.lower_);
-	subInPlace<double>(upper_, B.upper_);
+	diag_ -= B.diag_;
+	lower_ -= B.lower_;
+	upper_ -= B.upper_;
 
 	return *this;
 }
 
 
+lduMatrix& lduMatrix::operator*=(const double& s)
+{
+	diag_ *= s;
+	lower_ *= s;
+	upper_ *= s;
+
+	return *this;
+}
+
+
+lduMatrix lduMatrix::operator-() const &
+{
+	return lduMatrix
+	(
+		- this->diag_,
+		- this->lower_,
+		- this->upper_,
+		this->owner_,
+		this->neighbor_,
+		this->ownerStart_,
+		this->losortAddr_,
+		this->losortStart_
+	);
+}
+
+
+lduMatrix lduMatrix::operator-() &&
+{
+	this->diag_ *= -1;
+	this->lower_ *= -1;
+	this->upper_ *= -1;
+
+	return std::move(*this);
+}
+
+
 // * * * * * * * * * * * * * *  Friend operators * * * * * * * * * * * * * * //
 
-lduMatrix operator+
-(
-	const lduMatrix& A,
-    const lduMatrix& B
-)
+lduMatrix operator+(const lduMatrix& A, const lduMatrix& B)
 {
-	lduMatrix C(A, false);
-
-	C.diag_ = lduMatrix::addNew<double>(A.diag_, B.diag_);
-	C.lower_ = lduMatrix::addNew<double>(A.lower_, B.lower_);
-	C.upper_ = lduMatrix::addNew<double>(A.upper_, B.upper_);
-
-	return C;
+	return lduMatrix
+	(
+		A.diag_ + B.diag_,
+		A.lower_ + B.lower_,
+		A.upper_ + B.upper_,
+		A.owner_,
+		A.neighbor_,
+		A.ownerStart_,
+		A.losortAddr_,
+		A.losortStart_
+	);
 }
 
 
-lduMatrix operator+
-(
-	lduMatrix&& A,
-    const lduMatrix& B
-)
+lduMatrix operator+(lduMatrix&& A, const lduMatrix& B)
 {
-	A += B;
-	return std::move(A);
+	return std::move(A += B);
 }
 
 
-lduMatrix operator+
-(
-	const lduMatrix& A,
-    lduMatrix&& B
-)
+lduMatrix operator+(const lduMatrix& A, lduMatrix&& B)
 {
-	B += A;
+	return std::move(B += A);
+}
+
+
+lduMatrix operator+(lduMatrix&& A, lduMatrix&& B)
+{
+	return std::move(A += B);
+}
+
+
+lduMatrix operator-(const lduMatrix& A, const lduMatrix& B)
+{
+	return lduMatrix
+	(
+		A.diag_ - B.diag_,
+		A.lower_ - B.lower_,
+		A.upper_ - B.upper_,
+		A.owner_,
+		A.neighbor_,
+		A.ownerStart_,
+		A.losortAddr_,
+		A.losortStart_
+	);
+}
+
+
+lduMatrix operator-(lduMatrix&& A, const lduMatrix& B)
+{
+	return std::move(A -= B);
+}
+
+
+lduMatrix operator-(const lduMatrix& A, lduMatrix&& B)
+{
+	B.diag_ = A.diag_ - B.diag_;
+	B.lower_ = A.lower_ - B.lower_;
+	B.upper_ = A.upper_ - B.upper_;
+
 	return std::move(B);
 }
 
 
-lduMatrix operator+
-(
-	lduMatrix&& A,
-    lduMatrix&& B
-)
+lduMatrix operator-(lduMatrix&& A, lduMatrix&& B)
 {
-	A += B;
-	return std::move(A);
-}
-
-
-lduMatrix operator-
-(
-	const lduMatrix& A,
-    const lduMatrix& B
-)
-{
-	lduMatrix C(A, false);
-
-	C.diag_ = lduMatrix::subNew<double>(A.diag_, B.diag_);
-	C.lower_ = lduMatrix::subNew<double>(A.lower_, B.lower_);
-	C.upper_ = lduMatrix::subNew<double>(A.upper_, B.upper_);
-
-	return C;
-}
-
-
-lduMatrix operator-
-(
-	lduMatrix&& A,
-    const lduMatrix& B
-)
-{
-	A -= B;
-	return std::move(A);
-}
-
-
-lduMatrix operator-
-(
-	const lduMatrix& A,
-    lduMatrix&& B
-)
-{
-	B -= A;
-	return std::move(B.negate());
-}
-
-
-lduMatrix operator-
-(
-	lduMatrix&& A,
-    lduMatrix&& B
-)
-{
-	A -= B;
-	return std::move(A);
+	return std::move(A -= B);
 }

@@ -13,6 +13,7 @@ losortStart :  0  0  1  2  3  5  7
 #ifndef lduMatrix_H
 #define lduMatrix_H
 
+#include "field/Field.h"
 #include <vector>
 #include <span>
 
@@ -23,53 +24,21 @@ class orthoSquareMesh;
 // Forward declaration of friend operators
 class lduMatrix;
 
-lduMatrix operator+
-(
-    const lduMatrix& A,
-    const lduMatrix& B
-);
+lduMatrix operator+(const lduMatrix& A, const lduMatrix& B);
 
-lduMatrix operator+
-(
-    lduMatrix&& A,
-    const lduMatrix& B
-);
+lduMatrix operator+(lduMatrix&& A, const lduMatrix& B);
 
-lduMatrix operator+
-(
-    const lduMatrix& A,
-    lduMatrix&& B
-);
+lduMatrix operator+(const lduMatrix& A, lduMatrix&& B);
 
-lduMatrix operator+
-(
-    lduMatrix&& A,
-    lduMatrix&& B
-);
+lduMatrix operator+(lduMatrix&& A, lduMatrix&& B);
 
-lduMatrix operator-
-(
-    const lduMatrix& A,
-    const lduMatrix& B
-);
+lduMatrix operator-(const lduMatrix& A, const lduMatrix& B);
 
-lduMatrix operator-
-(
-    lduMatrix&& A,
-    const lduMatrix& B
-);
+lduMatrix operator-(lduMatrix&& A, const lduMatrix& B);
 
-lduMatrix operator-
-(
-    const lduMatrix& A,
-    lduMatrix&& B
-);
+lduMatrix operator-(const lduMatrix& A, lduMatrix&& B);
 
-lduMatrix operator-
-(
-    lduMatrix&& A,
-    lduMatrix&& B
-);
+lduMatrix operator-(lduMatrix&& A, lduMatrix&& B);
 
 
 class lduMatrix
@@ -79,13 +48,13 @@ class lduMatrix
         // Coefficients
 
             //- Diagonal
-            std::vector<double> diag_;
+            Field<double> diag_;
 
             //- Lower triangle
-            std::vector<double> lower_;
+            Field<double> lower_;
 
             //- Upper triangle
-            std::vector<double> upper_;
+            Field<double> upper_;
 
         // Internal pairs
 
@@ -111,78 +80,54 @@ class lduMatrix
         void buildLduAddressing();
 
 
-protected:
-
-    // Protected Member Functions
-
-        //- Add two vector in place
-        template<class T>
-        static void addInPlace
-        (
-            std::vector<T>& A,
-            const std::vector<T>& B
-        );
-
-        //- Subtract two vector in place
-        template<class T>
-        static void subInPlace
-        (
-            std::vector<T>& A,
-            const std::vector<T>& B
-        );
-
-        //- Add two vectors and return a new vector, avoiding pre-reset cost
-        template<class T>
-        static std::vector<T> addNew
-        (
-            const std::vector<T>& A,
-            const std::vector<T>& B
-        );
-
-        //- Subtract two vectors and return a new vector, avoiding pre-reset cost
-        template<class T>
-        static std::vector<T> subNew
-        (
-            const std::vector<T>& A,
-            const std::vector<T>& B
-        );
-   
-
 public:
 
     // Constructor
 
-        //- Construct from field
+        //- Construct from mesh
         lduMatrix(const orthoSquareMesh& mesh);
 
-        //- Copy constructor (copy = false to create an empty object)
-        lduMatrix(const lduMatrix& matrix, bool copy = true);
+        //- Construct from components
+        lduMatrix
+        (
+            const Field<double>& diag,
+            const Field<double>& lower,
+            const Field<double>& upper,
+            const std::vector<int>& owner,
+            const std::vector<int>& neighbor,
+            const std::vector<int>& ownerStart,
+            const std::vector<int>& losortAddr,
+            const std::vector<int>& losortStart
+        );
+
+        //- Copy constructor
+        lduMatrix(const lduMatrix& matrix);
 
 
     // Member functions
 
         // Return coefficients
-        const std::vector<double>& diag() const
+        const Field<double>& diag() const
         {
             return diag_;
         }
-        std::vector<double>& diagList()
+        Field<double>& diagList()
         {
             return diag_;
         }
-        const std::vector<double>& lower() const
+        const Field<double>& lower() const
         {
             return lower_;
         }
-        std::vector<double>& lowerList()
+        Field<double>& lowerList()
         {
             return lower_;
         }
-        const std::vector<double>& upper() const
+        const Field<double>& upper() const
         {
             return upper_;
         }
-        std::vector<double>& upperList()
+        Field<double>& upperList()
         {
             return upper_;
         }
@@ -224,7 +169,7 @@ public:
         ) const;
 
         //- Multiply all the coefficients with -1
-        lduMatrix& negate();
+        //lduMatrix& negate();
 
 
     // Member Operators
@@ -233,60 +178,34 @@ public:
 
         lduMatrix& operator-=(const lduMatrix& B);
 
+        lduMatrix& operator*=(const double& s);
+
+        lduMatrix operator-() const &;
+
+        lduMatrix operator-() &&;
+
     
     // Friend Operators
 
         //- lvalue + lvalue
-        friend lduMatrix operator+
-        (
-            const lduMatrix& A,
-            const lduMatrix& B
-        );
+        friend lduMatrix operator+(const lduMatrix& A, const lduMatrix& B);
 
         //- rvalue + lvalue
-        friend lduMatrix operator+
-        (
-            lduMatrix&& A,
-            const lduMatrix& B
-        );
+        friend lduMatrix operator+(lduMatrix&& A, const lduMatrix& B);
 
         //- lvalue + rvalue
-        friend lduMatrix operator+
-        (
-            const lduMatrix& A,
-            lduMatrix&& B
-        );
+        friend lduMatrix operator+(const lduMatrix& A, lduMatrix&& B);
 
         //- rvalue + rvalue
-        friend lduMatrix operator+
-        (
-            lduMatrix&& A,
-            lduMatrix&& B
-        );
+        friend lduMatrix operator+(lduMatrix&& A, lduMatrix&& B);
 
-        friend lduMatrix operator-
-        (
-            const lduMatrix& A,
-            const lduMatrix& B
-        );
+        friend lduMatrix operator-(const lduMatrix& A, const lduMatrix& B);
 
-        friend lduMatrix operator-
-        (
-            lduMatrix&& A,
-            const lduMatrix& B
-        );
+        friend lduMatrix operator-(lduMatrix&& A, const lduMatrix& B);
 
-        friend lduMatrix operator-
-        (
-            const lduMatrix& A,
-            lduMatrix&& B
-        );
+        friend lduMatrix operator-(const lduMatrix& A, lduMatrix&& B);
 
-        friend lduMatrix operator-
-        (
-            lduMatrix&& A,
-            lduMatrix&& B
-        );
+        friend lduMatrix operator-(lduMatrix&& A, lduMatrix&& B);
 };
 
 

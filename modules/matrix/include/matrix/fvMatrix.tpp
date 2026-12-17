@@ -6,7 +6,6 @@
 #include "utility/orthoSquareMesh.h"
 #include "utility/pTraits.h"
 #include "utility/Patch.h"
-#include <cstddef>
 
 
 // * * * * * * * * * * * * * * * Constructor * * * * * * * * * * * * * * * * //
@@ -16,12 +15,12 @@ fvMatrix<Type>::fvMatrix(volField<Type>& psi)
 :
     lduMatrix(psi.mesh()),
     psi_(psi),
-    source_(psi.mesh().nCells(), pTraits<Type>::one * 0)
+    source_(psi.mesh().nCells())
 {
-    for (int p=0; p<psi.boundary().size(); p++)
+    for (int p = 0; p < psi.boundary().size(); p++)
     {
-        const auto& patch = *(psi.boundary().at(p));
-        Field<Type> zero(patch.patch().nFaces(), pTraits<Type>::zero);
+        const auto& pf = *(psi.boundary().at(p));
+        Field<Type> zero(pf.patch().nFaces());
 
         internalCoeffs_.push_back(zero);
         boundaryCoeffs_.push_back(zero);
@@ -30,17 +29,32 @@ fvMatrix<Type>::fvMatrix(volField<Type>& psi)
 
 
 template<class Type>
-fvMatrix<Type>::fvMatrix(fvMatrix<Type>& matrix, bool copy)
+fvMatrix<Type>::fvMatrix
+(
+    const lduMatrix& matrix,
+    volField<Type>& psi,
+    const Field<Field<Type>>& internalCoeffs,
+    const Field<Field<Type>>& boundaryCoeffs,
+    const Field<Type>& source
+)
 :
-    psi_(matrix.psi_)
-{
-    if (copy)
-    {
-        internalCoeffs_ = matrix.internalCoeffs_;
-        boundaryCoeffs_ = matrix.boundaryCoeffs_;
-        source_ = matrix.source_;
-    }
-}
+    lduMatrix(matrix),
+    psi_(psi),
+    internalCoeffs_(internalCoeffs),
+    boundaryCoeffs_(boundaryCoeffs),
+    source_(source)
+{}
+
+
+template<class Type>
+fvMatrix<Type>::fvMatrix(fvMatrix<Type>& matrix)
+:
+    lduMatrix(matrix),
+    psi_(matrix.psi_),
+    internalCoeffs_(matrix.internalCoeffs_),
+    boundaryCoeffs_(matrix.boundaryCoeffs_),
+    source_(matrix.source_)
+{}
 
 
 // * * * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * //
@@ -48,8 +62,8 @@ fvMatrix<Type>::fvMatrix(fvMatrix<Type>& matrix, bool copy)
 template<class Type>
 void fvMatrix<Type>::clearSource()
 {
-    for (int k=0; k<source_.size(); k++)
-        source_.set(k, pTraits<Type>::zero);
+    for (int k = 0; k < source_.size(); k++)
+        source_[k] = pTraits<Type>::zero;
 }
 
 
@@ -106,21 +120,6 @@ Field<Type> fvMatrix<Type>::sourceCmpt(int n) const
 }
 
 
-template<class Type>
-fvMatrix<Type>& fvMatrix<Type>::negate()
-{
-    const std::size_t n = internalCoeffs_.size();
-    for (std::size_t i = 0; i < n; i++)
-    {
-        internalCoeffs_[i].negate();
-        boundaryCoeffs_[i].negate();
-    }
-    source_.negate();
-
-    return *this;
-}
-
-
 // * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
 
 template<class Type>
@@ -128,13 +127,8 @@ fvMatrix<Type>& fvMatrix<Type>::operator+=(const fvMatrix<Type> &B)
 {
     lduMatrix::operator+=(B);
 
-    const int nPatches = psi_.mesh().nPatches();
-    
-    for (int p = 0; p < nPatches; p++)
-    {
-        internalCoeffs_[p] += B.internalCoeffs_[p];
-        boundaryCoeffs_[p] += B.boundaryCoeffs_[p];
-    }
+    internalCoeffs_ += B.internalCoeffs_;
+    boundaryCoeffs_ += B.boundaryCoeffs_;
     source_ += B.source_;
 
     return *this;
@@ -146,138 +140,125 @@ fvMatrix<Type>& fvMatrix<Type>::operator-=(const fvMatrix<Type> &B)
 {
     lduMatrix::operator-=(B);
 
-    const int nPatches = psi_.mesh().nPatches();
-    
-    for (int p = 0; p < nPatches; p++)
-    {
-        internalCoeffs_[p] -= B.internalCoeffs_[p];
-        boundaryCoeffs_[p] -= B.boundaryCoeffs_[p];
-    }
+    internalCoeffs_ -= B.internalCoeffs_;
+    boundaryCoeffs_ -= B.boundaryCoeffs_;
     source_ -= B.source_;
 
     return *this;
 }
 
 
+template<class Type>
+fvMatrix<Type>& fvMatrix<Type>::operator*=(const double &s)
+{
+    lduMatrix::operator*=(s);
+
+    internalCoeffs_ *= s;
+    boundaryCoeffs_ *= s;
+    source_ *= s;
+
+    return *this;
+}
+
+
+template<class Type>
+fvMatrix<Type> fvMatrix<Type>::operator-() const &
+{
+    return fvMatrix<Type>
+    (
+        lduMatrix::operator-(),
+        this->psi_,
+        - internalCoeffs_,
+        - boundaryCoeffs_,
+        - source_
+    );
+}
+
+
+template<class Type>
+fvMatrix<Type> fvMatrix<Type>::operator-() &&
+{
+    static_cast<lduMatrix&&>(*this).lduMatrix::operator-();
+
+    internalCoeffs_ *= -1;
+    boundaryCoeffs_ *= -1;
+    source_ *= -1;
+
+    return std::move(*this);
+}
+
+
 // * * * * * * * * * * * * * *  Friend operators * * * * * * * * * * * * * * //
 
 template<class Type>
-fvMatrix<Type> operator+
-(
-    const fvMatrix<Type>& A,
-    const fvMatrix<Type>& B
-)
+fvMatrix<Type> operator+(const fvMatrix<Type>& A, const fvMatrix<Type>& B)
 {
-    fvMatrix<Type> C(A, false);
-
-    C.internalCoeffs_ = lduMatrix::addNew<Field<Type>>
+    return fvMatrix<Type>
     (
-        A.internalCoeffs_, 
-        B.internalCoeffs_
+        static_cast<lduMatrix>(A) + static_cast<lduMatrix>(B),
+        A.psi_,
+        A.internalCoeffs_ + B.internalCoeffs_,
+        A.boundaryCoeffs_ + B.boundaryCoeffs_,
+        A.source_ + B.source_
     );
-    C.boundaryCoeffs_ = lduMatrix::addNew<Field<Type>>
-    (
-        A.boundaryCoeffs_,
-        B.boundaryCoeffs_
-    );
-    C.source_ = A.source_ + B.source_;
-
-    return C;
 }
 
 
 template<class Type>
-fvMatrix<Type> operator+
-(
-    fvMatrix<Type>&& A,
-    const fvMatrix<Type>& B
-)
+fvMatrix<Type> operator+(fvMatrix<Type>&& A, const fvMatrix<Type>& B)
 {
-    A += B;
-    return std::move(A);
+    return std::move(A += B);
 }
 
 
 template<class Type>
-fvMatrix<Type> operator+
-(
-    const fvMatrix<Type>& A,
-    fvMatrix<Type>&& B
-)
+fvMatrix<Type> operator+(const fvMatrix<Type>& A, fvMatrix<Type>&& B)
 {
-    B += A;
+    return std::move(B += A);
+}
+
+
+template<class Type>
+fvMatrix<Type> operator+(fvMatrix<Type>&& A, fvMatrix<Type>&& B)
+{
+    return std::move(A += B);
+}
+
+
+template<class Type>
+fvMatrix<Type> operator-(const fvMatrix<Type>& A, const fvMatrix<Type>& B)
+{
+    return fvMatrix<Type>
+    (
+        static_cast<lduMatrix>(A) + static_cast<lduMatrix>(B),
+        A.psi_,
+        A.internalCoeffs_ - B.internalCoeffs_,
+        A.boundaryCoeffs_ - B.boundaryCoeffs_,
+        A.source_ - B.source_
+    );
+}
+
+
+template<class Type>
+fvMatrix<Type> operator-(fvMatrix<Type>&& A, const fvMatrix<Type>& B)
+{
+    return std::move(A -= B);
+}
+
+
+template<class Type>
+fvMatrix<Type> operator-(const fvMatrix<Type>& A, fvMatrix<Type>&& B)
+{
+    B.internalCoeffs_ = A.internalCoeffs_ - B.internalCoeffs_;
+    B.boundaryCoeffs_ = A.boundaryCoeffs_ - B.boundaryCoeffs_;
+    B.source_ = A.source_ - B.source_;
+
     return std::move(B);
 }
 
 
 template<class Type>
-fvMatrix<Type> operator+
-(
-    fvMatrix<Type>&& A,
-    fvMatrix<Type>&& B
-)
+fvMatrix<Type> operator-(fvMatrix<Type>&& A, fvMatrix<Type>&& B)
 {
-    A += B;
-    return std::move(A);
-}
-
-
-template<class Type>
-fvMatrix<Type> operator-
-(
-    const fvMatrix<Type>& A,
-    const fvMatrix<Type>& B
-)
-{
-    fvMatrix<Type> C(A, false);
-
-    C.internalCoeffs_ = lduMatrix::subNew<Field<Type>>
-    (
-        A.internalCoeffs_, 
-        B.internalCoeffs_
-    );
-    C.boundaryCoeffs_ = lduMatrix::subNew<Field<Type>>
-    (
-        A.boundaryCoeffs_,
-        B.boundaryCoeffs_
-    );
-    C.source_ = A.source_ - B.source_;
-
-    return C;
-}
-
-
-template<class Type>
-fvMatrix<Type> operator-
-(
-    fvMatrix<Type>&& A,
-    const fvMatrix<Type>& B
-)
-{
-    A -= B;
-    return std::move(A);
-}
-
-
-template<class Type>
-fvMatrix<Type> operator-
-(
-    const fvMatrix<Type>& A,
-    fvMatrix<Type>&& B
-)
-{
-    B -= A;
-    return std::move(B.negate());
-}
-
-
-template<class Type>
-fvMatrix<Type> operator-
-(
-    fvMatrix<Type>&& A,
-    fvMatrix<Type>&& B
-)
-{
-    A -= B;
-    return std::move(A);
+    return std::move(A -= B);
 }

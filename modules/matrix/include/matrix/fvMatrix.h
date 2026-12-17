@@ -2,15 +2,12 @@
 #define fvMatrix_H
 
 #include "matrix/lduMatrix.h"
-#include <vector>
+#include "field/Field.h"
 
 
 class orthoSquareMesh;
 
 class Dictionary;
-
-template<class Type>
-class Field;
 
 template<class Type>
 class volField;
@@ -21,62 +18,31 @@ template<class Type>
 class fvMatrix;
 
 template<class Type>
-fvMatrix<Type> operator+
-(
-    const fvMatrix<Type>& A,
-    const fvMatrix<Type>& B
-);
+fvMatrix<Type> operator+(const fvMatrix<Type>& A, const fvMatrix<Type>& B);
 
 template<class Type>
-fvMatrix<Type> operator+
-(
-    fvMatrix<Type>&& A,
-    const fvMatrix<Type>& B
-);
+fvMatrix<Type> operator+(fvMatrix<Type>&& A, const fvMatrix<Type>& B);
 
 template<class Type>
-fvMatrix<Type> operator+
-(
-    const fvMatrix<Type>& A,
-    fvMatrix<Type>&& B
-);
+fvMatrix<Type> operator+(const fvMatrix<Type>& A, fvMatrix<Type>&& B);
 
 template<class Type>
-fvMatrix<Type> operator+
-(
-    fvMatrix<Type>&& A,
-    fvMatrix<Type>&& B
-);
+fvMatrix<Type> operator+(fvMatrix<Type>&& A, fvMatrix<Type>&& B);
 
 template<class Type>
-fvMatrix<Type> operator-
-(
-    const fvMatrix<Type>& A,
-    const fvMatrix<Type>& B
-);
+fvMatrix<Type> operator-(const fvMatrix<Type>& A, const fvMatrix<Type>& B);
 
 template<class Type>
-fvMatrix<Type> operator-
-(
-    fvMatrix<Type>&& A,
-    const fvMatrix<Type>& B
-);
+fvMatrix<Type> operator-(fvMatrix<Type>&& A, const fvMatrix<Type>& B);
 
 template<class Type>
-fvMatrix<Type> operator-
-(
-    const fvMatrix<Type>& A,
-    fvMatrix<Type>&& B
-);
+fvMatrix<Type> operator-(const fvMatrix<Type>& A, fvMatrix<Type>&& B);
 
 template<class Type>
-fvMatrix<Type> operator-
-(
-    fvMatrix<Type>&& A,
-    fvMatrix<Type>&& B
-);
+fvMatrix<Type> operator-(fvMatrix<Type>&& A, fvMatrix<Type>&& B);
 
 
+// Class Definition
 template<class Type>
 class fvMatrix
 :
@@ -88,27 +54,37 @@ class fvMatrix
         volField<Type>& psi_;
 
         //- Coefficients for boundary cells
-        std::vector<Field<Type>> internalCoeffs_;
+        Field<Field<Type>> internalCoeffs_;
 
         //- Coefficients for boundary faces
-        std::vector<Field<Type>> boundaryCoeffs_;
+        Field<Field<Type>> boundaryCoeffs_;
 
         //- Right-hand side without boundary contribution
         Field<Type> source_;
 
         //- Internal diagnal copy
-        std::vector<Type> copyDiag_;
+        Field<Type> copyDiag_;
 
 
 public:
 
     // Constructor
 
-        // Allow manipulation of psi
+        //- Construct from volField
         fvMatrix(volField<Type>& psi);
 
-        // Copy constructor
-        fvMatrix(fvMatrix& matrix, bool copy = true);
+        //- Construct from components
+        fvMatrix
+        (
+            const lduMatrix& matrix,
+            volField<Type>& psi,
+            const Field<Field<Type>>& internalCoeffs,
+            const Field<Field<Type>>& boundaryCoeffs,
+            const Field<Type>& source
+        );
+
+        //- Copy constructor
+        fvMatrix(fvMatrix& matrix);
         
 
     // Member Functions
@@ -120,25 +96,25 @@ public:
         }
 
         //- Constant reference of internalCoeffs
-        const std::vector<Field<Type>>& internalCoeffs() const
+        const Field<Field<Type>>& internalCoeffs() const
         {
             return internalCoeffs_;
         }
 
         //- Editable reference
-        std::vector<Field<Type>>& internalCoeffsList()
+        Field<Field<Type>>& internalCoeffsList()
         {
             return internalCoeffs_;
         }
 
         //- Constant reference of boundaryCoeffs
-        const std::vector<Field<Type>>& boundaryCoeffs() const
+        const Field<Field<Type>>& boundaryCoeffs() const
         {
             return boundaryCoeffs_;
         }
 
         //- Editable reference
-        std::vector<Field<Type>>& boundaryCoeffsList()
+        Field<Field<Type>>& boundaryCoeffsList()
         {
             return boundaryCoeffs_;
         }
@@ -167,9 +143,6 @@ public:
         //- Return the n-th component of the source
         Field<Type> sourceCmpt(int n) const;
 
-        //- Multiply all the coefficients with -1
-        fvMatrix& negate();
-
 
     // Member Operators
 
@@ -177,60 +150,34 @@ public:
 
         fvMatrix& operator-=(const fvMatrix& B);
 
+        fvMatrix& operator*=(const double& s);
+
+        fvMatrix operator-() const &;
+
+        fvMatrix operator-() &&;
+
 
     // Friend Operators
 
         //- lvalue + lvalue
-        friend fvMatrix operator+
-        (
-            const fvMatrix& A,
-            const fvMatrix& B
-        );
+        friend fvMatrix operator+(const fvMatrix& A, const fvMatrix& B);
 
         //- rvalue + lvalue
-        friend fvMatrix operator+
-        (
-            fvMatrix&& A,
-            const fvMatrix& B
-        );
+        friend fvMatrix operator+(fvMatrix&& A, const fvMatrix& B);
 
         //- lvalue + rvalue
-        friend fvMatrix operator+
-        (
-            const fvMatrix& A,
-            fvMatrix&& B
-        );
+        friend fvMatrix operator+(const fvMatrix& A, fvMatrix&& B);
 
         //- rvalue + rvalue
-        friend fvMatrix operator+
-        (
-            fvMatrix&& A,
-            fvMatrix&& B
-        );
+        friend fvMatrix operator+(fvMatrix&& A, fvMatrix&& B);
 
-        friend fvMatrix operator-
-        (
-            const fvMatrix& A,
-            const fvMatrix& B
-        );
+        friend fvMatrix operator-(const fvMatrix& A, const fvMatrix& B);
 
-        friend fvMatrix operator-
-        (
-            fvMatrix&& A,
-            const fvMatrix& B
-        );
+        friend fvMatrix operator-(fvMatrix&& A, const fvMatrix& B);
 
-        friend fvMatrix operator-
-        (
-            const fvMatrix& A,
-            fvMatrix&& B
-        );
+        friend fvMatrix operator-(const fvMatrix& A, fvMatrix&& B);
 
-        friend fvMatrix operator-
-        (
-            fvMatrix&& A,
-            fvMatrix&& B
-        );
+        friend fvMatrix operator-(fvMatrix&& A, fvMatrix&& B);
 };
 
 
