@@ -9,12 +9,12 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 
-add_subdirectory(modules/utility)
-add_subdirectory(modules/field)
-add_subdirectory(modules/linearSolver)
-add_subdirectory(modules/boundaryCondition)
+add_library(nlohmann INTERFACE)
+target_include_directories(nlohmann SYSTEM INTERFACE
+    ${PROJECT_SOURCE_DIR}/third_party
+)
+
 add_subdirectory(modules/finiteVolume)
-add_subdirectory(modules/matrix)
 add_subdirectory(modules/solvers)
 
 add_subdirectory(src)
