@@ -1,6 +1,7 @@
 #ifndef QUICK_H
 #define QUICK_H
 
+#include "field/surfaceField.h"
 #include "finiteVolume/interpolation.h"
 
 
@@ -13,6 +14,12 @@ class QUICK
 :
     public interpolation<Type>
 {
+    // Private Member
+
+        //- Face flux
+        const surfaceField<Type>& phi_;
+
+
 protected:
 
     // Protected Member Functions
@@ -29,7 +36,7 @@ public:
         QUICK
         (
             const orthoSquareMesh& mesh,
-            const surfaceField<Type>& faceFlux,
+            const surfaceField<Type>& phi,
             const Dictionary& dict
         );
 

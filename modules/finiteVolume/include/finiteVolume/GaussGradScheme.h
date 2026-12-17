@@ -28,8 +28,7 @@ public:
         //- Default constructor
         GaussGradScheme
         (
-            const orthoSquareMesh& mesh,
-            const surfaceField<Type>& faceFlux
+            const orthoSquareMesh& mesh
         );
 
 

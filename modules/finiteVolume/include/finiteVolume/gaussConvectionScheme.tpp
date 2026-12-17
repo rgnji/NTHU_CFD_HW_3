@@ -3,13 +3,11 @@
 #include "finiteVolume/gaussConvectionScheme.h"
 
 
-
 template<class Type>
 gaussConvectionScheme<Type>::gaussConvectionScheme
 (
     const orthoSquareMesh& mesh,
-    const surfaceField<Type>& faceFlux,
-    const Dictionary& dict
+    const surfaceField<Type>& phi
 )
 :
     mesh_(mesh),
@@ -18,16 +16,16 @@ gaussConvectionScheme<Type>::gaussConvectionScheme
         interpolation<Type>::New
         (
             "convectionScheme", 
-            mesh, faceFlux, dict
+            mesh, phi, mesh.dict()
         )
-    )
+    ),
+    phi_(phi)
 {}
 
 
 template<class Type>
 fvMatrix<Type> gaussConvectionScheme<Type>::fvmDiv
 (
-    const surfaceField<Type> &phi, 
     const volField<Type> &psi
 )
 {
@@ -38,7 +36,7 @@ fvMatrix<Type> gaussConvectionScheme<Type>::fvmDiv
     {
         int owner = mesh_.owner(f);
         int nbr = mesh_.neighbor(f);
-        double flux = phi[f];
+        double flux = phi_[f];
         double weight = weights[f];
 
         matrix.diagList()[owner] += flux * weight;

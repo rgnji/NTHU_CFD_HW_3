@@ -4,7 +4,6 @@
 #include "field/surfaceField.h"
 #include "field/volField.h"
 #include "matrix/fvMatrix.h"
-#include "utility/Dictionary.h"
 #include "utility/orthoSquareMesh.h"
 #include "finiteVolume/interpolation.h"
 
@@ -20,6 +19,9 @@ class gaussConvectionScheme
         //- Interpolation scheme
         const interpolation<Type> scheme_;
 
+        //- Face flux
+        const surfaceField<Type>& phi_;
+
 
 public:
 
@@ -29,8 +31,7 @@ public:
         gaussConvectionScheme
         (
             const orthoSquareMesh& mesh,
-            const surfaceField<Type>& faceFlux,
-            const Dictionary& dict
+            const surfaceField<Type>& phi
         );
 
 
@@ -39,7 +40,6 @@ public:
         //- Implicit divergence
         fvMatrix<Type> fvmDiv
         (
-            const surfaceField<Type>& phi,
             const volField<Type>& psi
         );
 };

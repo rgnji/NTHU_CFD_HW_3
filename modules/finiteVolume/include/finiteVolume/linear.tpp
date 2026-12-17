@@ -1,6 +1,7 @@
 #pragma once
 
 #include "finiteVolume/linear.h"
+#include "utility/orthoSquareMesh.h"
 #include <cstdlib>
 
 
@@ -8,11 +9,21 @@ template<class Type>
 interpolationScheme::linear<Type>::linear
 (
     const orthoSquareMesh& mesh,
-    const surfaceField<Type>& faceFlux,
+    const surfaceField<Type>& phi,
     const Dictionary& dict
 )
 :
-    interpolation<Type>(mesh, faceFlux, dict)
+    interpolation<Type>(mesh)
+{}
+
+
+template<class Type>
+interpolationScheme::linear<Type>::linear
+(
+    const orthoSquareMesh& mesh
+)
+:
+    interpolation<Type>(mesh)
 {}
 
 

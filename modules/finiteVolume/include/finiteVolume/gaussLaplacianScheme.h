@@ -19,6 +19,9 @@ class gaussLaplacianScheme
         //- Mesh
         const orthoSquareMesh& mesh_;
 
+        //- Face flux
+        const surfaceField<Type>& phi_;
+
 
 public:
 
@@ -28,8 +31,7 @@ public:
         gaussLaplacianScheme
         (
             const orthoSquareMesh& mesh,
-            const surfaceField<Type>& faceFlux,
-            const Dictionary& dict
+            const surfaceField<Type>& phi
         );
 
 
@@ -38,7 +40,6 @@ public:
         //- Implicit laplacian
         fvMatrix<Type> fvmLaplacian
         (
-            const surfaceField<Type>& phi,
             const volField<Type>& psi
         );
 };

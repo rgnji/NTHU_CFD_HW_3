@@ -100,6 +100,9 @@ public:
         //- Determine field size
         void resize(int size);
 
+        //- std::vector push_back
+        void push_back(Type value);
+
 
     // Member operators
     

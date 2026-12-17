@@ -5,22 +5,9 @@
 
 // * * * * * * * * * * * * * * * Constructor * * * * * * * * * * * * * * * * //
 
-orthoSquareMesh::orthoSquareMesh(int Nx, int Ny, double dx, double dy)
-:
-    Nx_(Nx),
-    Ny_(Ny),
-    dx_(dx),
-    dy_(dy),
-    nCells_((Nx_-1)*(Ny_-1)),
-    points_(Nx_*Ny_)
-{
-    build();
-    buildDeltaCoeffs();
-}
-
-
 orthoSquareMesh::orthoSquareMesh(const Dictionary& dict)
 :
+    dict_(dict),
     Nx_(dict.get<std::vector<int>>("node").at(0)),
     Ny_(dict.get<std::vector<int>>("node").at(1)),
     dx_(dict.get<Vector>("size").x),

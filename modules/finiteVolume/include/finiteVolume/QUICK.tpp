@@ -14,11 +14,12 @@ template<class Type>
 interpolationScheme::QUICK<Type>::QUICK
 (
     const orthoSquareMesh& mesh,
-    const surfaceField<Type>& faceFlux,
+    const surfaceField<Type>& phi,
     const Dictionary& dict
 )
 :
-    interpolation<Type>(mesh, faceFlux, dict)
+    interpolation<Type>(mesh),
+    phi_(phi)
 {}
 
 
@@ -26,7 +27,7 @@ template<class Type>
 void interpolationScheme::QUICK<Type>::calcWeights()
 {
     for (int f = 0; f < this->mesh_.nFaces(); f++)
-        this->weights_[f] = (this->faceFlux_[f] >= 0.0) ? 1.0 : 0.0;
+        this->weights_[f] = (phi_[f] >= 0.0) ? 1.0 : 0.0;
 }
 
 
@@ -40,7 +41,7 @@ Field<Type> interpolationScheme::QUICK<Type>::correction
     Field<Type> correction(mesh.nCells());
 
     volField<typename pTraits<Type>::ascend> volGrad
-        = GaussGradScheme<Type>(mesh, this->faceFlux_).calcGrad(psi);
+        = GaussGradScheme<Type>(mesh).calcGrad(psi);
 
     for (int f = 0; f < mesh.nInternalFaces(); f++)
     {
@@ -48,7 +49,7 @@ Field<Type> interpolationScheme::QUICK<Type>::correction
         int owner = mesh.owner(f);
         int nbr = mesh.neighbor(f);
 
-        if (this->faceFlux_[f] >= 0.0)
+        if (phi_[f] >= 0.0)
         {
             C = owner;
             D = nbr;
@@ -62,7 +63,7 @@ Field<Type> interpolationScheme::QUICK<Type>::correction
         Vector dCD = mesh.C(C) - mesh.C(D);
         double phiU = psi[D] - 2 * (dCD & volGrad[C]);
         double corr = 
-            this->faceFlux_[f] 
+            phi_[f] 
           * (-2.0/8.0 * psi[C] + 3.0/8.0 * psi[D] - 1.0/8.0 * phiU);
 
         correction[owner] += corr;

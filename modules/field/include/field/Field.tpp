@@ -55,6 +55,14 @@ void Field<Type>::resize(int size)
 }
 
 
+template<class Type>
+void Field<Type>::push_back(Type value)
+{
+    N_ += 1;
+    field_.push_back(value);
+}
+
+
 // * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
 
 template<class Type>

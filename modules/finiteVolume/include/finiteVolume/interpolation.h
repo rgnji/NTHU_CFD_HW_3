@@ -25,9 +25,6 @@ protected:
         //- Reference of mesh
         const orthoSquareMesh& mesh_;
 
-        //- Reference of face flux
-        const surfaceField<Type>& faceFlux_;
-
         //- Weights of owner
         surfaceField<double> weights_;
 
@@ -42,12 +39,10 @@ public:
 
     // Constructor
 
-        //- Construct from dictionary
+        //- Construct from mesh for flux calculation
         interpolation
         (
-            const orthoSquareMesh& mesh,
-            const surfaceField<Type>& faceFlux,
-            const Dictionary& dict
+            const orthoSquareMesh& mesh
         );
 
 

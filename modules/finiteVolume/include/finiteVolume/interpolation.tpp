@@ -9,24 +9,19 @@
 template<class Type>
 interpolation<Type>::interpolation
 (
-    const orthoSquareMesh& mesh,
-    const surfaceField<Type>& faceFlux,
-    const Dictionary& dict
+    const orthoSquareMesh& mesh
 )
 :
     mesh_(mesh),
-    faceFlux_(faceFlux),
-    weights_(faceFlux.size())
-{
-    this->calcWeights();
-}
+    weights_(mesh)
+{}
 
 
 template<class Type>
 surfaceField<Type> interpolation<Type>::interpolate(const volField<Type>& psi)
 const
 {
-    surfaceField<Type> flux(faceFlux_.size());
+    surfaceField<Type> flux(mesh_);
 
     for (int f = 0; f < mesh_.nInternalFaces(); f++)
     {

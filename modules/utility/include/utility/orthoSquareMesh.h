@@ -2,17 +2,18 @@
 #define orthoSquareMesh_H
 
 #include "utility/Vector.h"
+#include "utility/Dictionary.h"
 #include "Patch.h"
 #include <vector>
 #include <string>
 
 
-class Dictionary;
-
-
 class orthoSquareMesh
 {
     // Private Data
+
+        //- Dictionary
+        const Dictionary& dict_;
 
         // Basic Data
 
@@ -87,9 +88,6 @@ public:
 
     // Constructor
 
-        // Construct from element number and mesh sizes
-        orthoSquareMesh(int Nx, int Ny, double dx, double dy);
-
         // Construct from dictionary
         orthoSquareMesh(const Dictionary& dict);
 
@@ -98,6 +96,12 @@ public:
 
 
     // Member functions
+
+        //- Dictionary
+        const Dictionary& dict() const
+        {
+            return dict_;
+        }
 
         // Number of data
         int nPoints() const

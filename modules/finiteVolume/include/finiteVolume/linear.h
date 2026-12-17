@@ -29,15 +29,14 @@ public:
         linear
         (
             const orthoSquareMesh& mesh,
-            const surfaceField<Type>& faceFlux,
+            const surfaceField<Type>& phi,
             const Dictionary& dict
         );
 
-        //- Construct without dictionary
+        //- Construct without dictionary for flux calculation
         linear
         (
-            const orthoSquareMesh& mesh,
-            const surfaceField<Type>& faceFlux
+            const orthoSquareMesh& mesh
         );
 
 

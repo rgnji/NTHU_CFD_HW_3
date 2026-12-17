@@ -9,12 +9,11 @@
 template<class Type>
 GaussGradScheme<Type>::GaussGradScheme
 (
-    const orthoSquareMesh& mesh,
-    const surfaceField<Type>& faceFlux
+    const orthoSquareMesh& mesh
 )
 :
     mesh_(mesh),
-    scheme_(interpolationScheme::linear<Type>(mesh, faceFlux))
+    scheme_(interpolationScheme::linear<Type>(mesh))
 {}
 
 

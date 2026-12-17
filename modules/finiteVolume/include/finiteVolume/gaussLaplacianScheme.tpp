@@ -9,18 +9,17 @@ template<class Type>
 gaussLaplacianScheme<Type>::gaussLaplacianScheme
 (
     const orthoSquareMesh& mesh,
-    const surfaceField<Type>& faceFlux,
-    const Dictionary& dict
+    const surfaceField<Type>& phi
 )
 :
-    mesh_(mesh)
+    mesh_(mesh),
+    phi_(phi)
 {}
 
 
 template<class Type>
 fvMatrix<Type> gaussLaplacianScheme<Type>::fvmLaplacian
 (
-    const surfaceField<Type>& phi,
     const volField<Type>& psi
 )
 {
@@ -31,7 +30,7 @@ fvMatrix<Type> gaussLaplacianScheme<Type>::fvmLaplacian
         int owner = mesh_.owner(f);
         int nbr = mesh_.neighbor(f);
 
-        Type flux = phi[f] * mesh_.deltaCoeffs(f);
+        Type flux = phi_[f] * mesh_.deltaCoeffs(f);
 
         matrix.diagList()[owner] += flux;
         matrix.upperList()[nbr] -= flux;
