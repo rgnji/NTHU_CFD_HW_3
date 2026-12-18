@@ -1,7 +1,11 @@
+#pragma once
+
+#include "field/Field.h"
 #include "field/volField.h"
+#include "field/surfaceField.h"
+#include "field/PatchField.h"
 #include "utility/orthoSquareMesh.h"
 #include "utility/Dictionary.h"
-#include "field/PatchField.h"
 #include <fstream>
 #include <format>
 #include <type_traits>
@@ -26,15 +30,29 @@ volField<Type>::volField
     
     for (int k=0; k<patches.size(); k++)
     {
-        std::string name = patches.at(k).name();
+        std::string name = patches[k].name();
 
         boundary_.push_back
         (
             PatchField<Type>::New
-                (*this, patches.at(k), patchDict.subDict(name))
+                (*this, patches[k], patchDict.subDict(name))
         );
     }
 }
+
+
+template<class Type>
+volField<Type>::volField
+(
+    const std::string& name,
+    const orthoSquareMesh& mesh,
+    const Field<Type>& field
+)
+:
+    Field<Type>(field),
+    name_(name),
+    mesh_(mesh)
+{}
 
 
 // * * * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * //
@@ -81,4 +99,20 @@ void volField<Type>::write(std::string path, bool includeBoundary) const
             }
         }
     }
+}
+
+
+// * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
+
+template<class Type>
+Type& volField<Type>::operator[](const int& a)
+{
+    return Field<Type>::operator[](a);
+}
+
+
+template<class Type>
+const Type& volField<Type>::operator[](const int& a) const
+{
+    return Field<Type>::operator[](a);
 }

@@ -13,7 +13,7 @@ class surfaceField
 {
     // Private Data
 
-        // Mesh reference
+        //- Mesh reference
         const orthoSquareMesh& mesh_;
 
 
@@ -21,27 +21,41 @@ public:
 
     // Constructor
 
-        // Construct from mesh
+        //- Construct from mesh
         surfaceField(const orthoSquareMesh& mesh);
 
-        // Construct from mesh and initial value
+        //- Construct from mesh and initial value
         surfaceField(const orthoSquareMesh& mesh, Type value);
 
-        // Construct from mesh and field
+        //- Construct from mesh and field
         surfaceField
         (
             const orthoSquareMesh& mesh, 
             const std::vector<Type>& field
         );
 
+        //- Construct from Field
+        surfaceField
+        (
+            const orthoSquareMesh& mesh,
+            const Field<Type>& field
+        );
+
 
     // Member Functions
 
-        // Return mesh object
+        //- Return mesh object
         const orthoSquareMesh& mesh() const
         {
             return mesh_;
         }
+
+
+    // Member operators
+    
+        Type& operator[](const int& a);
+
+        const Type& operator[](const int& a) const;
 };
 
 

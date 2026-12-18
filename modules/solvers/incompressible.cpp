@@ -10,7 +10,5 @@ solvers::incompressible::incompressible
     mesh_(mesh),
     dict_(dict),
     U_("U", mesh, dict),
-    p_("p", mesh, dict),
-    phi(mesh),
-    UEqn(U_)
+    p_("p", mesh, dict)
 {}

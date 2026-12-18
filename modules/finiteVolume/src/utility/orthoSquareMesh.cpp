@@ -1,29 +1,47 @@
 #include "utility/orthoSquareMesh.h"
+#include "field/Field.h"
+#include "field/volField.h"
+#include "field/surfaceField.h"
 #include "utility/Dictionary.h"
+#include "utility/Vector.h"
 #include <iostream>
 #include <cmath>
+#include <memory>
 
 // * * * * * * * * * * * * * * * Constructor * * * * * * * * * * * * * * * * //
 
 orthoSquareMesh::orthoSquareMesh(const Dictionary& dict)
 :
     dict_(dict),
+    deltaT_(dict.get<double>("deltaT")),
     Nx_(dict.get<std::vector<int>>("node").at(0)),
     Ny_(dict.get<std::vector<int>>("node").at(1)),
     dx_(dict.get<Vector>("size").x),
     dy_(dict.get<Vector>("size").y),
-    nCells_((Nx_-1)*(Ny_-1)),
-    points_(Nx_*Ny_)
+    nCells_((Nx_ - 1) * (Ny_ - 1)),
+    nFaces_((Nx_ - 1) * Ny_ + (Ny_ - 1) * Nx_),
+    points_(Nx_ * Ny_)
 {
     build();
-    buildDeltaCoeffs();
 }
+
+
+// * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * * //
+
+orthoSquareMesh::~orthoSquareMesh() = default;
 
 
 // * * * * * * * * * * * * * Private Member Functions * * * * * * * * * * * *//
 
 void orthoSquareMesh::build()
 {
+    Field<Vector> C(nCells_);
+    Field<double> V(nCells_);
+    Field<Vector> Cf(nFaces_);
+    Field<Vector> Sf(nFaces_);
+    Field<double> magSf(nFaces_);
+    Field<double> deltaCoeffs(nFaces_);
+
     // Build points
     for (int j=0; j<Nx_; j++)
     {
@@ -53,16 +71,16 @@ void orthoSquareMesh::build()
                 buildFaces
                 (
                     j * Nx_ + (i + 1),
-                    (j + 1) * Nx_ + (i + 1),
-                    {1.0, 0.0},
-                    dy_
+                    (j + 1) * Nx_ + (i + 1)
                 );
-
                 buildFaceCenter
                 (
+                    Cf,
                     j * Nx_ + i + 1,
                     (j + 1) * Nx_ + i + 1
                 );
+                buildSf(Sf, {1.0, 0.0}, dy_);
+                buildMagSf(magSf, dy_);
             }
 
             // N
@@ -74,21 +92,29 @@ void orthoSquareMesh::build()
                 buildFaces
                 (
                     (j + 1) * Nx_ + i,
-                    (j + 1) * Nx_ + (i + 1),
-                    {0.0, 1.0},
-                    dx_
+                    (j + 1) * Nx_ + (i + 1)
                 );
-
                 buildFaceCenter
                 (
+                    Cf,
                     (j + 1) * Nx_ + i,
                     (j + 1) * Nx_ + i + 1
                 );
+                buildSf(Sf, {0.0, 1.0}, dx_);
+                buildMagSf(magSf, dx_);
             }
 
             // owner index = point index at bottom left of the cell
             buildCell
             (
+                C,
+                j * Nx_ + i,
+                j * Nx_ + i + 1,
+                (j + 1) * Nx_ + i
+            );
+            buildVolume
+            (
+                V,
                 j * Nx_ + i,
                 j * Nx_ + i + 1,
                 (j + 1) * Nx_ + i
@@ -96,11 +122,21 @@ void orthoSquareMesh::build()
         }
     }
 
-    buildPatch();
+    buildPatch(C, V, Cf, Sf, magSf, deltaCoeffs);
+    buildDeltaCoeffs(C, deltaCoeffs);
+    buildDerived(C, V, Cf, Sf, magSf, deltaCoeffs);
 }
 
 
-void orthoSquareMesh::buildPatch()
+void orthoSquareMesh::buildPatch
+(
+    Field<Vector>& C,
+    Field<double>& V,
+    Field<Vector>& Cf,
+    Field<Vector>& Sf,
+    Field<double>& magSf,
+    Field<double>& deltaCoeffs
+)
 {
     int cellNumX = Nx_ - 1;
     int cellNumY = Ny_ - 1;
@@ -114,12 +150,16 @@ void orthoSquareMesh::buildPatch()
         buildFaces
         (
             j * Nx_,
-            (j + 1) * Nx_,
-            {-1.0, 0.0},
-            dy_
+            (j + 1) * Nx_
         );
-
-        buildFaceCenter(j * Nx_, (j + 1) * Nx_);
+        buildFaceCenter
+        (
+            Cf, 
+            j * Nx_, 
+            (j + 1) * Nx_
+        );
+        buildSf(Sf, {-1.0, 0.0}, dy_);
+        buildMagSf(magSf, dy_);
     }
 
     // right patch
@@ -131,12 +171,16 @@ void orthoSquareMesh::buildPatch()
         buildFaces
         (
             (j + 1) * Nx_ - 1,
-            (j + 2) * Nx_ - 1,
-            {1.0, 0.0},
-            dy_
+            (j + 2) * Nx_ - 1
         );
-
-        buildFaceCenter((j + 1) * Nx_ - 1, (j + 2) * Nx_ - 1);
+        buildFaceCenter
+        (
+            Cf,
+            (j + 1) * Nx_ - 1, 
+            (j + 2) * Nx_ - 1
+        );
+        buildSf(Sf, {1.0, 0.0}, dy_);
+        buildMagSf(magSf, dy_);
     }
 
     // bottom patch
@@ -148,12 +192,16 @@ void orthoSquareMesh::buildPatch()
         buildFaces
         (
             i,
-            i + 1,
-            {0.0, -1.0},
-            dx_
+            i + 1
         );
-
-        buildFaceCenter(i, i+1);
+        buildFaceCenter
+        (
+            Cf,
+            i, 
+            i+1
+        );
+        buildSf(Sf, {0.0, -1.0}, dx_);
+        buildMagSf(magSf, dx_);
     }
     
     // top patch
@@ -165,16 +213,16 @@ void orthoSquareMesh::buildPatch()
         buildFaces
         (
             (Ny_ - 1) * Nx_ + i,
-            (Ny_ - 1) * Nx_ + i + 1,
-            {0.0, 1.0},
-            dx_
+            (Ny_ - 1) * Nx_ + i + 1
         );
-
         buildFaceCenter
         (
+            Cf,
             (Ny_ - 1) * Nx_ + i,
             (Ny_ - 1) * Nx_ + i + 1
         );
+        buildSf(Sf, {0.0, 1.0}, dx_);
+        buildMagSf(magSf, dx_);
     }
 
     patches_.push_back
@@ -196,42 +244,43 @@ void orthoSquareMesh::buildPatch()
 }
 
 
-void orthoSquareMesh::buildFaces
+void orthoSquareMesh::buildDerived
 (
-    int ownerPoint,
-    int nbrPoint,
-    Vector p,
-    double len
+    Field<Vector> &C, 
+    Field<double> &V, 
+    Field<Vector> &Cf, 
+    Field<Vector> &Sf, 
+    Field<double> &magSf, 
+    Field<double> &deltaCoeffs
 )
 {
-    std::vector<int> face{ownerPoint, nbrPoint};
-    faces_.push_back(face);
-    Sf_.push_back(p * len);
-    magSf_.push_back(len);
+    C_ = std::make_unique<volField<Vector>>("C", *this, C);
+    V_ = std::make_unique<volField<double>>("V", *this, V);
+    Cf_ = std::make_unique<surfaceField<Vector>>(*this, Cf);
+    Sf_ = std::make_unique<surfaceField<Vector>>(*this, Sf);
+    magSf_ = std::make_unique<surfaceField<double>>(*this, magSf);
+    deltaCoeffs_ = 
+        std::make_unique<surfaceField<double>>(*this, deltaCoeffs);
 }
 
 
-void orthoSquareMesh::buildCell(int ownerPoint, int nbrPointX, int nbrPointY)
+void orthoSquareMesh::buildFaces(int ownerPoint, int nbrPoint)
 {
-    C_.push_back
+    faces_.push_back
     (
-        {
-            0.5*(points_[ownerPoint].x + points_[nbrPointX].x),
-            0.5*(points_[ownerPoint].y + points_[nbrPointY].y)
-        }
-    );
-
-    V_.push_back
-    (
-        std::abs(points_[ownerPoint].x - points_[nbrPointX].x)
-      * std::abs(points_[ownerPoint].y - points_[nbrPointY].y)
+        {ownerPoint, nbrPoint}
     );
 }
 
 
-void orthoSquareMesh::buildFaceCenter(int ownerPoint, int nbrPoint)
+void orthoSquareMesh::buildFaceCenter
+(
+    Field<Vector>& field, 
+    int ownerPoint, 
+    int nbrPoint
+)
 {
-    Cf_.push_back
+    field.push_back
     (
         {
             0.5*(points_[ownerPoint].x + points_[nbrPoint].x),
@@ -241,16 +290,64 @@ void orthoSquareMesh::buildFaceCenter(int ownerPoint, int nbrPoint)
 }
 
 
-void orthoSquareMesh::buildDeltaCoeffs()
+void orthoSquareMesh::buildSf(Field<Vector> &field, Vector p, double len)
+{
+    field.push_back(p * len);
+}
+
+
+void orthoSquareMesh::buildMagSf(Field<double> &field, double len)
+{
+    field.push_back(len);
+}
+
+
+void orthoSquareMesh::buildCell
+(
+    Field<Vector> &field, 
+    int ownerPoint, 
+    int nbrPointX, 
+    int nbrPointY
+)
+{
+    field.push_back
+    (
+        {
+            0.5*(points_[ownerPoint].x + points_[nbrPointX].x),
+            0.5*(points_[ownerPoint].y + points_[nbrPointY].y)
+        }
+    );
+
+    
+}
+
+
+void orthoSquareMesh::buildVolume
+(
+    Field<double> &field, 
+    int ownerPoint, 
+    int nbrPointX, 
+    int nbrPointY
+)
+{
+    field.push_back
+    (
+        std::abs(points_[ownerPoint].x - points_[nbrPointX].x)
+      * std::abs(points_[ownerPoint].y - points_[nbrPointY].y)
+    );
+}
+
+
+void orthoSquareMesh::buildDeltaCoeffs(Field<Vector>& C, Field<double>& field)
 {
     for (int k=0; k<neighbor_.size(); k++)
     {
         int owner = owner_[k];
         int nbr = neighbor_[k];
-        Vector ownerC = C_[owner];
-        Vector nbrC = C_[nbr];
+        Vector ownerC = C[owner];
+        Vector nbrC = C[nbr];
 
-        deltaCoeffs_.push_back
+        field.push_back
         (
             1.0
           / pow
@@ -264,9 +361,9 @@ void orthoSquareMesh::buildDeltaCoeffs()
 
     for (int k=0; k<patches_.size(); k++)
     {
-        deltaCoeffs_.fieldList().insert
+        field.fieldList().insert
         (
-            deltaCoeffs_.fieldList().end(),
+            field.fieldList().end(),
             patches_[k].deltaCoeffs().begin(),
             patches_[k].deltaCoeffs().end()
         );
@@ -287,4 +384,40 @@ const Patch& orthoSquareMesh::findPatch(std::string name) const
     << name << std::endl;
 
     std::abort();
+}
+
+
+Vector orthoSquareMesh::C(int cell) const
+{
+    return (*C_)[cell];
+}
+
+
+double orthoSquareMesh::V(int cell) const
+{
+    return (*V_)[cell];
+}
+
+
+Vector orthoSquareMesh::Cf(int face) const
+{
+    return (*Cf_)[face];
+}
+
+
+Vector orthoSquareMesh::Sf(int face) const
+{
+    return (*Sf_)[face];
+}
+
+
+double orthoSquareMesh::magSf(int face) const
+{
+    return (*magSf_)[face];
+}
+
+
+double orthoSquareMesh::deltaCoeffs(int face) const
+{
+    return (*deltaCoeffs_)[face];
 }

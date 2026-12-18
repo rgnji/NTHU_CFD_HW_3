@@ -5,7 +5,15 @@
 #include "utility/Vector.h"
 #include "utility/Dictionary.h"
 #include "utility/Patch.h"
+#include <memory>
 #include <string>
+
+
+template<class Type>
+class surfaceField;
+
+template<class Type>
+class volField;
 
 
 class orthoSquareMesh
@@ -15,6 +23,9 @@ class orthoSquareMesh
         //- Dictionary
         const Dictionary& dict_;
 
+        //- Times step size
+        const double deltaT_;
+
         // Basic Data
 
             // Mesh sizes (nodes)
@@ -23,6 +34,9 @@ class orthoSquareMesh
             
             // Total cells
             int nCells_;
+
+            //- Total faces
+            int nFaces_;
 
             // Points
             Field<Vector> points_;
@@ -43,47 +57,96 @@ class orthoSquareMesh
         // Derived Data
 
             // Cell centers
-            Field<Vector> C_;
+            std::unique_ptr<volField<Vector>> C_;
 
             // Cell volume
-            Field<double> V_;
+            std::unique_ptr<volField<double>> V_;
 
             // Face centers
-            Field<Vector> Cf_;
+            std::unique_ptr<surfaceField<Vector>> Cf_;
 
             // Face normal
-            Field<Vector> Sf_;
+            std::unique_ptr<surfaceField<Vector>> Sf_;
 
             // Face size
-            Field<double> magSf_;
+            std::unique_ptr<surfaceField<double>> magSf_;
 
             // Reciprocal of cell center distance (include boundary)
-            Field<double> deltaCoeffs_;
+            std::unique_ptr<surfaceField<double>> deltaCoeffs_;
 
             // Interpolation weights
-            // Field<double> weights_;
+            // std::unique_ptr<surfaceField<double>> weights_;
 
             // Vector between cell centers for non-orthogonal correction
-            // Field<Vector> delta_;
+            // std::unique_ptr<surfaceField<Vector>> delta_;
 
 
     // Private Member Functions
 
-        // Arrange internal mesh information
+        //- Arrange internal mesh information
         void build();
 
-        void buildFaces(int pointOwner, int pointNbr, Vector p, double len);
+        //- Arrange patch information
+        void buildPatch
+        (
+            Field<Vector>& C,
+            Field<double>& V,
+            Field<Vector>& Cf,
+            Field<Vector>& Sf,
+            Field<double>& magSf,
+            Field<double>& deltaCoeffs
+        );
 
-        void buildCell(int ownerPoint, int nbrPointX, int nbrPointY);
+        //- Put temperary Field into surfaceField and volField
+        void buildDerived
+        (
+            Field<Vector>& C,
+            Field<double>& V,
+            Field<Vector>& Cf,
+            Field<Vector>& Sf,
+            Field<double>& magSf,
+            Field<double>& deltaCoeffs
+        );
 
-        void buildFaceCenter(int ownerPoint, int nbrPoint);
+        //- face
+        void buildFaces(int pointOwner, int pointNbr);
+        
+        //- Cf
+        void buildFaceCenter
+        (
+            Field<Vector>& field, 
+            int ownerPoint, 
+            int nbrPoint
+        );
 
-        void buildDeltaCoeffs();
+        //- Sf
+        void buildSf(Field<Vector>& field, Vector p, double len);
 
-        // Arrange patch information
-        void buildPatch();
+        //- magSf
+        void buildMagSf(Field<double>& field, double len);
 
+        //- C
+        void buildCell
+        (
+            Field<Vector>& field, 
+            int ownerPoint,
+            int nbrPointX,
+            int nbrPointY
+        );
 
+        //- V
+        void buildVolume
+        (
+            Field<double>& field, 
+            int ownerPoint,
+            int nbrPointX,
+            int nbrPointY
+        );
+
+        //- deltaCoeffs
+        void buildDeltaCoeffs(Field<Vector>& C, Field<double>& field);
+
+        
 public:
 
     // Constructor
@@ -95,6 +158,10 @@ public:
         orthoSquareMesh(const orthoSquareMesh&) = delete;
 
 
+    // Destructor
+    ~orthoSquareMesh();
+
+
     // Member functions
 
         //- Dictionary
@@ -103,14 +170,20 @@ public:
             return dict_;
         }
 
-        // Number of data
+        //- deltaT
+        const double& deltaT() const
+        {
+            return deltaT_;
+        }
+
+        //- Number of data
         int nPoints() const
         {
             return points_.size();
         }
         int nFaces() const
         {
-            return faces_.size();
+            return nFaces_;
         }
         int nCells() const
         {
@@ -125,7 +198,7 @@ public:
             return patches_.size();
         }
 
-        // Return patch information
+        //- Return patch information
         const Field<Patch>& patches() const
         {
             return patches_;
@@ -136,7 +209,7 @@ public:
         }
         const Patch& findPatch(std::string name) const;
 
-        // Reference of basic data
+        //- Reference of basic data object
         const Field<Vector>& points() const
         {
             return points_;
@@ -162,57 +235,39 @@ public:
             return neighbor_[face];
         }
 
-        // Reference of derived data
-        const Field<Vector>& C() const
+        //- Reference of derived data object
+        const volField<Vector>& C() const
         {
-            return C_;
+            return *C_;
         }
-        Vector C(int cell) const
+        const volField<double>& V() const
         {
-            return C_[cell];
+            return *V_;
         }
-        const Field<double>& V() const
+        const surfaceField<Vector>& Cf() const
         {
-            return V_;
+            return *Cf_;
         }
-        double V(int cell) const
+        const surfaceField<Vector>& Sf() const
         {
-            return V_[cell];
+            return *Sf_;
         }
-        const Field<Vector>& Cf() const
+        const surfaceField<double>& magSf() const
         {
-            return Cf_;
+            return *magSf_;
         }
-        Vector Cf(int face) const
+        const surfaceField<double>& deltaCoeffs() const
         {
-            return Cf_[face];
+            return *deltaCoeffs_;
         }
-        const Field<Vector>& Sf() const
-        {
-            return Sf_;
-        }
-        Vector Sf(int face) const
-        {
-            return Sf_[face];
-        }
-        const Field<double>& magSf() const
-        {
-            return magSf_;
-        }
-        double magSf(int face) const
-        {
-            return magSf_[face];
-        }
-        const Field<double>& deltaCoeffs() const
-        {
-            return deltaCoeffs_;
-        }
-        double deltaCoeffs(int face) const
-        {
-            return deltaCoeffs_[face];
-        }
-        // const Field<double>& weights() const;
-        // const Field<Vector>& delta() const;
+
+        //- Pass derived data by index
+        Vector C(int cell) const;
+        double V(int cell) const;
+        Vector Cf(int face) const;
+        Vector Sf(int face) const;
+        double magSf(int face) const;
+        double deltaCoeffs(int face) const;
 };
 
 

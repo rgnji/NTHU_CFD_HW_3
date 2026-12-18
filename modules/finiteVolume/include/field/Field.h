@@ -68,7 +68,7 @@ public:
         Field(const Field& field);
 
         //- Default constructor
-        Field() = default;
+        Field();
 
 
     // Member functions
@@ -102,6 +102,9 @@ public:
 
         //- std::vector push_back
         void push_back(Type value);
+
+        //- Return n-th component
+        Field component(int n);
 
 
     // Member operators

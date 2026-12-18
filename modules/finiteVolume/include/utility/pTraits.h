@@ -4,6 +4,7 @@
 #include "utility/Vector.h"
 #include "utility/Tensor.h"
 #include <stdexcept>
+#include <vector>
 
 
 template<class Type> struct pTraits;
@@ -18,6 +19,10 @@ template<> struct pTraits<double>
     static double& component(double& value, int n)
     {
         return value;
+    }
+    static std::string compStr(int n)
+    {
+        return "";
     }
 };
 
@@ -40,6 +45,14 @@ template<> struct pTraits<Vector>
         };
 
         return value.*member[n];
+    }
+    static std::string compStr(int n)
+    {
+        if (n > 1) 
+            throw std::runtime_error("Vector component index out of range");
+
+        std::vector<std::string> words{"x", "y"};
+        return words[n];
     }
 };
 
@@ -64,6 +77,14 @@ template<> struct pTraits<Tensor>
         };
 
         return value.*member[n];
+    }
+    static std::string compStr(int n)
+    {
+        if (n > 3) 
+            throw std::runtime_error("Tensor component index out of range");
+
+        std::vector<std::string> words{"xx", "xy", "yx", "yy"};
+        return words[n];
     }
 };
 

@@ -4,22 +4,41 @@
 #include "field/surfaceField.h"
 #include "field/volField.h"
 #include "matrix/fvMatrix.h"
+#include <memory>
+
+
+namespace fvm
+{
 
 
 template<class Type>
-fvMatrix<Type> fvmDiv
+fvMatrix<Type> div
 (
-    const surfaceField<Type>& phi,
+    const std::unique_ptr<surfaceField<double>>& phi,
     const volField<Type>& psi
 );
 
 
 template<class Type>
-fvMatrix<Type> fvmLaplacian
+fvMatrix<Type> laplacian
 (
-    const surfaceField<Type>& phi,
+    const surfaceField<double>& phi,
     const volField<Type>& psi
 );
+
+
+template<class Type>
+fvMatrix<Type> ddt
+(
+    const volField<Type>& psi
+);
+
+
+}
+
+
+namespace fv
+{
 
 
 template<class Type>
@@ -27,6 +46,12 @@ surfaceField<Type> interpolate
 (
     const volField<Type>& psi
 );
+
+
+}
+
+
+#include "auxiliary.tpp"
 
 
 #endif

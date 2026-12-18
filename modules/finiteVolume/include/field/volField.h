@@ -3,7 +3,6 @@
 
 #include "field/Field.h"
 #include <string>
-#include <map>
 #include <memory>
 
 
@@ -29,19 +28,14 @@ class volField
         const orthoSquareMesh& mesh_;
 
         // Patch field list
-        std::vector<std::unique_ptr<PatchField<Type>>> boundary_;
-
-    // Private Member List
-
-        // Build patch field list
-        void buildPField();
+        Field<std::unique_ptr<PatchField<Type>>> boundary_;
 
 
 public:
 
     // Constructor
 
-        // Construct from mesh
+        //- Construct from mesh
         volField
         (
             const std::string& name,
@@ -49,8 +43,22 @@ public:
             const Dictionary& dict
         );
 
+        //- Construct from Field
+        volField
+        (
+            const std::string& name,
+            const orthoSquareMesh& mesh,
+            const Field<Type>& field
+        );
+
 
     // Member Functions
+
+        //- Return name
+        const std::string name() const
+        {
+            return name_;
+        }
 
         // Return mesh reference
         const orthoSquareMesh& mesh() const
@@ -75,6 +83,13 @@ public:
 
         // Output flowfield
         void write(std::string path, bool includeBoundary = true) const;
+
+
+    // Member operators
+    
+        Type& operator[](const int& a);
+
+        const Type& operator[](const int& a) const;
 };
 
 

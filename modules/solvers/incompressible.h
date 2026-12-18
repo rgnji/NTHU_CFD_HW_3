@@ -2,13 +2,13 @@
 #define incompressible_H
 
 
-#include "auxiliary.h"
 #include "field/surfaceField.h"
 #include "field/volField.h"
 #include "matrix/fvMatrix.h"
 #include "utility/Dictionary.h"
 #include "utility/Vector.h"
 #include "utility/orthoSquareMesh.h"
+#include <memory>
 
 
 namespace solvers
@@ -25,6 +25,11 @@ class incompressible
         //- Dictionary
         const Dictionary& dict_;
 
+        // Properties
+
+            //- Viscosity
+            double mu_;
+
         // Flow fields
 
             //- Velocity
@@ -34,12 +39,12 @@ class incompressible
             volField<double> p_;
 
             //- Mass flux
-            surfaceField<double> phi;
+            std::unique_ptr<surfaceField<double>> phi;
 
         // Equation matrix
 
             //- Momentum equation matrix
-            fvMatrix<Vector> UEqn;
+            std::unique_ptr<fvMatrix<Vector>> UEqn;
 
 
 public:

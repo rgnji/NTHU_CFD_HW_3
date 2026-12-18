@@ -6,6 +6,9 @@
 #include "utility/orthoSquareMesh.h"
 #include "utility/pTraits.h"
 #include "utility/Patch.h"
+#include <iostream>
+#include <string>
+#include <vector>
 
 
 // * * * * * * * * * * * * * * * Constructor * * * * * * * * * * * * * * * * //
@@ -57,15 +60,18 @@ fvMatrix<Type>::fvMatrix(fvMatrix<Type>& matrix)
 {}
 
 
-// * * * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * //
-
 template<class Type>
-void fvMatrix<Type>::clearSource()
-{
-    for (int k = 0; k < source_.size(); k++)
-        source_[k] = pTraits<Type>::zero;
-}
+fvMatrix<Type>::fvMatrix(fvMatrix<Type>&& matrix)
+:
+    lduMatrix(matrix),
+    psi_(matrix.psi_),
+    internalCoeffs_(matrix.internalCoeffs_),
+    boundaryCoeffs_(matrix.boundaryCoeffs_),
+    source_(matrix.source_)
+{}
 
+
+// * * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * //
 
 template<class Type>
 void fvMatrix<Type>::saveDiag()
@@ -117,6 +123,72 @@ Field<Type> fvMatrix<Type>::sourceCmpt(int n) const
     }
 
     return nCmpt;
+}
+
+
+// * * * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * //
+
+template<class Type>
+void fvMatrix<Type>::clearSource()
+{
+    for (int k = 0; k < source_.size(); k++)
+        source_[k] = pTraits<Type>::zero;
+}
+
+
+template<class Type>
+linearSolver::SolverPerformance fvMatrix<Type>::solve()
+{
+    const Dictionary& dict = psi_.mesh().dict();
+    std::vector<linearSolver::SolverPerformance> list;
+    linearSolver::SolverPerformance result;
+
+    const std::unique_ptr<linearSolver> solver = linearSolver::New
+    (
+        dict.template get<std::string>("linearSolver"), 
+        dict
+    );
+
+    saveDiag();
+
+    for (int i = 0; i < pTraits<Type>::nComponents; i++)
+    {
+        linearSolver::SolverPerformance tmp = solver->solve
+        (
+            correctCmpt(i), 
+            psi_.component(i), 
+            sourceCmpt(i)
+        );
+
+        std::cout << "Solving for "
+                  << psi_.name() + pTraits<Type>::compStr(i)
+                  << "Initial Residual = " << tmp.initialResidual
+                  << "Iteration = " << tmp.nIterations
+                  << "\n";
+
+        list.push_back(tmp);
+    }
+
+    result = list[0];
+    for (int i = 1; i < pTraits<Type>::nComponents; i++)
+    {
+        if (list[i].initialResidual > result.initialResidual)
+            result.initialResidual = list[i].initialResidual;
+
+        if (list[i].finalResidual > result.finalResidual)
+            result.finalResidual = list[i].finalResidual;
+        
+        if (list[i].nIterations > result.nIterations)
+            result.nIterations = list[i].nIterations;
+    }
+    for (int i = 0; i < pTraits<Type>::nComponents; i++)
+        if (!list[i].converged)
+        {
+            result.converged = list[i].converged;
+            break;
+        }
+
+    return result;
 }
 
 

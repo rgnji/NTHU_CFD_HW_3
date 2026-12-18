@@ -1,6 +1,7 @@
 #pragma once
 
 #include "field/Field.h"
+#include "utility/pTraits.h"
 #include <algorithm>
 #include <iterator>
 
@@ -28,6 +29,13 @@ Field<Type>::Field(const Field<Type>& field)
 :
     N_(field.N_),
     field_(field.field_)
+{}
+
+
+template<class Type>
+Field<Type>::Field()
+:
+    N_(0)
 {}
 
 
@@ -60,6 +68,18 @@ void Field<Type>::push_back(Type value)
 {
     N_ += 1;
     field_.push_back(value);
+}
+
+
+template<class Type>
+Field<Type> Field<Type>::component(int n)
+{
+    std::vector<Type> result;
+    for (int i = 0; i < N_; i++)
+    {
+        result.push_back(pTraits<Type>::component(field_[i], n));
+    }
+    return result;
 }
 
 

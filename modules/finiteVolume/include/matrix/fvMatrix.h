@@ -1,6 +1,7 @@
 #ifndef fvMatrix_H
 #define fvMatrix_H
 
+#include "linearSolver/linearSolver.h"
 #include "matrix/lduMatrix.h"
 #include "field/Field.h"
 
@@ -65,6 +66,18 @@ class fvMatrix
         //- Internal diagnal copy
         Field<Type> copyDiag_;
 
+    
+    // Private Member Functions
+
+        //- Store the diagnal of the internal contribution
+        void saveDiag();
+
+        //- Add the n-th component of boundary contribution to the diagnal
+        void correctCmpt(int n);
+
+        //- Return the n-th component of the source
+        Field<Type> sourceCmpt(int n) const;
+
 
 public:
 
@@ -85,6 +98,9 @@ public:
 
         //- Copy constructor
         fvMatrix(fvMatrix& matrix);
+
+        //- Copy constructor for rvalue
+        fvMatrix(fvMatrix&& matrix);
         
 
     // Member Functions
@@ -134,14 +150,8 @@ public:
         //- Reset the right-hand side (boundary coefficients are kept)
         void clearSource();
 
-        //- Store the diagnal of the internal contribution
-        void saveDiag();
-
-        //- Add the n-th component of boundary contribution to the diagnal
-        void correctCmpt(int n);
-
-        //- Return the n-th component of the source
-        Field<Type> sourceCmpt(int n) const;
+        //- Solve matrix
+        linearSolver::SolverPerformance solve();
 
 
     // Member Operators
