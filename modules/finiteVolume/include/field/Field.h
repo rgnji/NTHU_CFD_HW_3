@@ -10,37 +10,31 @@ template<class Type>
 class Field;
 
 template<class Type>
-Field<Type> operator*(const double& s, const Field<Type>& field);
+Field<Type> operator*(const double&, const Field<Type>&);
 
 template<class Type>
-Field<Type> operator*(const Field<Type>& field, const double& s);
+Field<Type> operator*(const Field<Type>&, const double&);
 
 template<class Type>
-Field<Type> operator/(const Field<Type>& field, const double& s);
+Field<Type> operator*(Field<Type>, const Field<double>&);
 
 template<class Type>
-Field<Type> operator+(const Field<Type>& A, const Field<Type>& B);
+Field<Type> operator/(const Field<Type>&, const double&);
 
 template<class Type>
-Field<Type> operator+(Field<Type>&& A, const Field<Type>& B);
+Field<Type> operator/(const double&, const Field<Type>&);
 
 template<class Type>
-Field<Type> operator+(const Field<Type>& A, Field<Type>&& B);
+Field<Type> operator+(Field<Type>, const Field<Type>&);
 
 template<class Type>
-Field<Type> operator+(Field<Type>&& A, Field<Type>&& B);
+Field<Type> operator+(const Field<Type>&, Field<Type>&&);
 
 template<class Type>
-Field<Type> operator-(const Field<Type>& A, const Field<Type>& B);
+Field<Type> operator-(Field<Type>, const Field<Type>&);
 
 template<class Type>
-Field<Type> operator-(Field<Type>&& A, const Field<Type>& B);
-
-template<class Type>
-Field<Type> operator-(const Field<Type>& A, Field<Type>&& B);
-
-template<class Type>
-Field<Type> operator-(Field<Type>&& A, Field<Type>&& B);
+Field<Type> operator-(const Field<Type>&, Field<Type>&&);
 
 
 // Class Definition
@@ -69,6 +63,9 @@ public:
 
         //- Default constructor
         Field();
+
+        //- Move constructor
+        Field(Field&&) = default;
 
 
     // Member functions
@@ -106,6 +103,9 @@ public:
         //- Return n-th component
         Field component(int n);
 
+        //- Multiply elements with -1
+        void negate();
+
 
     // Member operators
     
@@ -118,6 +118,10 @@ public:
         Field& operator-=(const Field& field);
 
         Field& operator*=(const double s);
+
+        Field& operator*=(const Field<double>&);
+
+        Field& operator/=(const Field<double>&);
 
         //- For lvalue
         Field operator-() const &;
@@ -132,23 +136,19 @@ public:
 
         friend Field operator*(const Field& field,const double& s);
 
+        friend Field operator*(Field A, const Field<double>& B);
+
         friend Field operator/(const Field& field,const double& s);
 
-        friend Field operator+(const Field& A, const Field& B);
+        friend Field operator/(const double& s, const Field& field);
 
-        friend Field operator+(Field&& A, const Field& B);
+        friend Field operator+(Field A, const Field& B);
 
         friend Field operator+(const Field& A, Field&& B);
         
-        friend Field operator+(Field&& A, Field&& B);
-        
-        friend Field operator-(const Field& A, const Field& B);
-
-        friend Field operator-(Field&& A, const Field& B);
+        friend Field operator-(Field A, const Field& B);
         
         friend Field operator-(const Field& A, Field&& B);
-
-        friend Field operator-(Field&& A, Field&& B);
 };
 
 

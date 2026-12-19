@@ -25,7 +25,7 @@ public:
 
     // Constructor
 
-        //- Default constructor
+        //- Construct from mesh
         GaussGradScheme
         (
             const orthoSquareMesh& mesh

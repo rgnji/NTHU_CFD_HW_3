@@ -3,9 +3,12 @@
 #include "matrix/fvMatrix.h"
 #include "field/Field.h"
 #include "field/volField.h"
+#include "utility/Dictionary.h"
 #include "utility/orthoSquareMesh.h"
 #include "utility/pTraits.h"
 #include "utility/Patch.h"
+#include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -46,28 +49,6 @@ fvMatrix<Type>::fvMatrix
     internalCoeffs_(internalCoeffs),
     boundaryCoeffs_(boundaryCoeffs),
     source_(source)
-{}
-
-
-template<class Type>
-fvMatrix<Type>::fvMatrix(fvMatrix<Type>& matrix)
-:
-    lduMatrix(matrix),
-    psi_(matrix.psi_),
-    internalCoeffs_(matrix.internalCoeffs_),
-    boundaryCoeffs_(matrix.boundaryCoeffs_),
-    source_(matrix.source_)
-{}
-
-
-template<class Type>
-fvMatrix<Type>::fvMatrix(fvMatrix<Type>&& matrix)
-:
-    lduMatrix(matrix),
-    psi_(matrix.psi_),
-    internalCoeffs_(matrix.internalCoeffs_),
-    boundaryCoeffs_(matrix.boundaryCoeffs_),
-    source_(matrix.source_)
 {}
 
 
@@ -192,6 +173,99 @@ linearSolver::SolverPerformance fvMatrix<Type>::solve()
 }
 
 
+template<class Type>
+void fvMatrix<Type>::relax()
+{
+    const orthoSquareMesh& mesh = psi_.mesh();
+    const Dictionary& dict = mesh.dict();
+
+    int nCells = mesh.nCells();
+    int nFaces = mesh.nInternalFaces();
+    const auto& owner = mesh.owner();
+    const auto& nbr = mesh.neighbor();
+
+    double alpha = dict.subDict("relax").get<double>(psi_.name());
+    std::vector<double> offDiag(nCells, 0.0);
+
+    for (int f = 0; f < nFaces; f++)
+    {
+        int ownerIndex = owner[f];
+        int nbrIndex = nbr[f];
+
+        offDiag[ownerIndex] += std::abs(this->upper()[f]);
+        offDiag[nbrIndex] += std::abs(this->lower()[f]);
+    }
+
+    for (int c = 0; c < nCells; c++)
+    {
+        double D = std::max
+        (
+            std::abs(this->diag()[c]), 
+            offDiag[c]
+        ) / alpha;
+        
+        source_[c] += (D - this->diag()[c]) * psi_[c];
+        this->diagList()[c] = D;
+    }
+}
+
+
+template<class Type>
+Field<double> fvMatrix<Type>::A() const
+{
+    volField<double> res(this->diag());
+    const orthoSquareMesh& mesh = psi_.mesh();
+
+    for (int p = 0; p < mesh.nPatches(); p++)
+    {
+        const Patch& patch = mesh.patch(p);
+
+        for (int f = 0; f < patch.nFaces(); f++)
+        {
+            int owner = patch.faceCells(f);
+            res[owner] += 
+                pTraits<Type>::average(internalCoeffs_[p][f]);
+        }
+    }
+
+    res /= mesh.V();
+
+    return res;
+}
+
+
+template<class Type>
+Field<Type> fvMatrix<Type>::H() const
+{
+    Field<Type> res(source_);
+    const orthoSquareMesh& mesh = psi_.mesh();
+
+    for (int f = 0; f < mesh.nInternalFaces(); f++)
+    {
+        int owner = mesh.owner(f);
+        int nbr = mesh.neighbor(f);
+
+        res[owner] += this->upper()[f] * psi_[nbr];
+        res[nbr] += this->lower()[f] * psi_[owner];
+    }
+
+    for (int p = 0; p < mesh.nPatches(); p++)
+    {
+        const Patch& patch = mesh.patch(p);
+
+        for (int f = 0; f < patch.nFaces(); f++)
+        {
+            int owner = patch.faceCells(f);
+            res[owner] += boundaryCoeffs_[p][f];
+        }
+    }
+
+    res /= mesh.V();
+
+    return res;
+}
+
+
 // * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
 
 template<class Type>
@@ -263,74 +337,24 @@ fvMatrix<Type> fvMatrix<Type>::operator-() &&
 // * * * * * * * * * * * * * *  Friend operators * * * * * * * * * * * * * * //
 
 template<class Type>
-fvMatrix<Type> operator+(const fvMatrix<Type>& A, const fvMatrix<Type>& B)
+fvMatrix<Type> operator+(fvMatrix<Type> A, const fvMatrix<Type>& B)
 {
-    return fvMatrix<Type>
-    (
-        static_cast<lduMatrix>(A) + static_cast<lduMatrix>(B),
-        A.psi_,
-        A.internalCoeffs_ + B.internalCoeffs_,
-        A.boundaryCoeffs_ + B.boundaryCoeffs_,
-        A.source_ + B.source_
-    );
+    A += B;
+    return std::move(A);
 }
 
 
 template<class Type>
-fvMatrix<Type> operator+(fvMatrix<Type>&& A, const fvMatrix<Type>& B)
+fvMatrix<Type> operator-(fvMatrix<Type> A, const fvMatrix<Type>& B)
 {
-    return std::move(A += B);
+    A -= B;
+    return std::move(A);
 }
 
 
 template<class Type>
-fvMatrix<Type> operator+(const fvMatrix<Type>& A, fvMatrix<Type>&& B)
+fvMatrix<Type> operator==(fvMatrix<Type> A, const volField<Type>& B)
 {
-    return std::move(B += A);
-}
-
-
-template<class Type>
-fvMatrix<Type> operator+(fvMatrix<Type>&& A, fvMatrix<Type>&& B)
-{
-    return std::move(A += B);
-}
-
-
-template<class Type>
-fvMatrix<Type> operator-(const fvMatrix<Type>& A, const fvMatrix<Type>& B)
-{
-    return fvMatrix<Type>
-    (
-        static_cast<lduMatrix>(A) + static_cast<lduMatrix>(B),
-        A.psi_,
-        A.internalCoeffs_ - B.internalCoeffs_,
-        A.boundaryCoeffs_ - B.boundaryCoeffs_,
-        A.source_ - B.source_
-    );
-}
-
-
-template<class Type>
-fvMatrix<Type> operator-(fvMatrix<Type>&& A, const fvMatrix<Type>& B)
-{
-    return std::move(A -= B);
-}
-
-
-template<class Type>
-fvMatrix<Type> operator-(const fvMatrix<Type>& A, fvMatrix<Type>&& B)
-{
-    B.internalCoeffs_ = A.internalCoeffs_ - B.internalCoeffs_;
-    B.boundaryCoeffs_ = A.boundaryCoeffs_ - B.boundaryCoeffs_;
-    B.source_ = A.source_ - B.source_;
-
-    return std::move(B);
-}
-
-
-template<class Type>
-fvMatrix<Type> operator-(fvMatrix<Type>&& A, fvMatrix<Type>&& B)
-{
-    return std::move(A -= B);
+    A.source_ += B;
+    return A;
 }

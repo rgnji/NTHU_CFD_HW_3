@@ -60,3 +60,22 @@ fvMatrix<Type> gaussConvectionScheme<Type>::fvmDiv
 
     return matrix;
 }
+
+
+template<class Type>
+volField<Type> gaussConvectionScheme<Type>::fvcDiv()
+{
+    const orthoSquareMesh& mesh = phi_.mesh();
+    Field<Type> res(mesh.nCells());
+
+    for (int f = 0; f < mesh.nInternalFaces(); f++)
+    {
+        int owner = mesh.owner(f);
+        int nbr = mesh.neighbor(f);
+
+        res[owner] += phi_[f] * mesh.magSf(f);
+        res[nbr] += phi_[f] * mesh.magSf(f);
+    }
+
+    return res;
+}

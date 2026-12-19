@@ -3,6 +3,7 @@
 #include "field/Field.h"
 #include "utility/pTraits.h"
 #include <algorithm>
+#include <functional>
 #include <iterator>
 
 
@@ -83,6 +84,19 @@ Field<Type> Field<Type>::component(int n)
 }
 
 
+template<class Type>
+void Field<Type>::negate()
+{
+    std::transform
+    (
+        field_.begin(),
+        field_.end(),
+        field_.begin(),
+        std::negate<>{}
+    );
+}
+
+
 // * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
 
 template<class Type>
@@ -132,6 +146,42 @@ Field<Type>& Field<Type>::operator*=(const double s)
 {
     for (Type& x : field_)
         x *= s;
+    return *this;
+}
+
+
+template<class Type>
+Field<Type>& Field<Type>::operator*=(const Field<double>& s)
+{
+    std::transform
+    (
+        field_.begin(),
+        field_.end(),
+        s.field_.begin(),
+        field_.begin(),
+        [](Type x, double y)
+        {
+            return x * y;
+        }
+    );
+    return *this;
+}
+
+
+template<class Type>
+Field<Type>& Field<Type>::operator/=(const Field<double>& field)
+{
+    std::transform
+    (
+        field_.begin(),
+        field_.end(),
+        field.field_.begin(),
+        field_.begin(),
+        [](Type a, double b)
+        {
+            return a / b;
+        }
+    );
     return *this;
 }
 
@@ -208,6 +258,24 @@ Field<Type> operator*(const Field<Type>& field, const double& s)
 
 
 template<class Type>
+Field<Type> operator*(Field<Type> A, const Field<double>& B)
+{
+    std::transform
+    (
+        A.field_.begin(),
+        A.field_.end(),
+        B.field_.begin(),
+        A.field_.begin(),
+        [](Type a, double b)
+        {
+            return a * b;
+        }
+    );
+    return std::move(A);
+}
+
+
+template<class Type>
 Field<Type> operator/(const Field<Type>& field, const double& s)
 {
     std::vector<Type> result;
@@ -231,23 +299,21 @@ Field<Type> operator/(const Field<Type>& field, const double& s)
 
 
 template<class Type>
-Field<Type> operator+(const Field<Type>& A, const Field<Type>& B)
+Field<Type> operator/(const double& s, const Field<Type>& field)
 {
     std::vector<Type> result;
-    result.reserve(A.size());
-
-    const std::vector<Type>& srcA = A.field_;
-    const std::vector<Type>& srcB = B.field_;
+    result.reserve(field.size());
+    
+    const std::vector<Type>& src = field.field_;
 
     std::transform
     (
-        srcA.begin(),
-        srcA.end(),
-        srcB.begin(),
+        src.begin(), 
+        src.end(), 
         std::back_inserter(result),
-        [](Type a, Type b)
+        [s](Type x)
         {
-            return a + b;
+            return s / x;
         }
     );
 
@@ -256,77 +322,33 @@ Field<Type> operator+(const Field<Type>& A, const Field<Type>& B)
 
 
 template<class Type>
-Field<Type> operator+(Field<Type>&& A, const Field<Type>& B)
+Field<Type> operator+(Field<Type> A, const Field<Type>& B)
 {
-    return std::move(A += B);
+    A += B;
+    return std::move(A);
 }
 
 
 template<class Type>
 Field<Type> operator+(const Field<Type>& A, Field<Type>&& B)
 {
-    return std::move(B += A);
+    B += A;
+    return std::move(B);
 }
 
 
 template<class Type>
-Field<Type> operator+(Field<Type>&& A, Field<Type>&& B)
+Field<Type> operator-(Field<Type> A, const Field<Type>& B)
 {
-    return std::move(A += B);
-}
-
-
-template<class Type>
-Field<Type> operator-(const Field<Type>& A, const Field<Type>& B)
-{
-    std::vector<Type> result;
-    result.reserve(A.size());
-
-    const std::vector<Type>& srcA = A.field_;
-    const std::vector<Type>& srcB = B.field_;
-
-    std::transform
-    (
-        srcA.begin(),
-        srcA.end(),
-        srcB.begin(),
-        std::back_inserter(result),
-        [](Type a, Type b)
-        {
-            return a - b;
-        }
-    );
-
-    return Field<Type>(result);
-}
-
-
-template<class Type>
-Field<Type> operator-(Field<Type>&& A, const Field<Type>& B)
-{
-    return std::move(A -= B);
+    A -= B;
+    return std::move(A);
 }
 
 
 template<class Type>
 Field<Type> operator-(const Field<Type>& A, Field<Type>&& B)
 {
-    const std::size_t n = B.size();
-
-    const Type* __restrict__ pa = A.data();
-    Type* __restrict__ pb = B.data();
-
-    for (std::size_t i = 0; i < n; ++i)
-    {
-        pb[i] = pa[i] - pb[i];
-    }
-
+    B.negate();
+    B += A;
     return std::move(B);
-}
-
-
-template<class Type>
-Field<Type> operator-(Field<Type>&& A, Field<Type>&& B)
-{
-    return std::move(A -= B);
 }

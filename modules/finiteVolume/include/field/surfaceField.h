@@ -41,6 +41,12 @@ public:
             const Field<Type>& field
         );
 
+        //- Copy constructor
+        surfaceField(const surfaceField&) = default;
+
+        //- Move constructor
+        surfaceField(surfaceField&&) = default;
+
 
     // Member Functions
 

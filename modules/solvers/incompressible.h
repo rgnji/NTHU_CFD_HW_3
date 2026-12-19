@@ -39,12 +39,12 @@ class incompressible
             volField<double> p_;
 
             //- Mass flux
-            std::unique_ptr<surfaceField<double>> phi;
+            std::unique_ptr<surfaceField<double>> phi_;
 
         // Equation matrix
 
             //- Momentum equation matrix
-            std::unique_ptr<fvMatrix<Vector>> UEqn;
+            std::unique_ptr<fvMatrix<Vector>> UEqn_;
 
 
 public:

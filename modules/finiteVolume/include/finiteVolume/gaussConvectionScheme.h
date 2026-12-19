@@ -42,6 +42,9 @@ public:
         (
             const volField<Type>& psi
         );
+
+        //- Explicit divergence
+        volField<Type> fvcDiv();
 };
 
 

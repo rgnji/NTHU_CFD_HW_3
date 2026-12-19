@@ -9,11 +9,7 @@ struct Tensor
     //- First for row, second for column
     double xx, xy, yx, yy;
 
-    friend Tensor operator+
-    (
-        const Tensor& t1,
-        const Tensor& t2
-    )
+    friend Tensor operator+ ( const Tensor& t1, const Tensor& t2 )
     {
         return
         {
@@ -24,11 +20,29 @@ struct Tensor
         };
     }
 
-    friend Tensor operator-
-    (
-        const Tensor& t1,
-        const Tensor& t2
-    )
+    friend Tensor operator+(const Tensor& t, const double& s)
+    {
+        return
+        {
+            t.xx + s,
+            t.xy + s,
+            t.yx + s,
+            t.yy + s
+        };
+    }
+
+    friend Tensor operator+(const double& s, const Tensor& t)
+    {
+        return
+        {
+            t.xx + s,
+            t.xy + s,
+            t.yx + s,
+            t.yy + s
+        };
+    }
+
+    friend Tensor operator- ( const Tensor& t1, const Tensor& t2 )
     {
         return
         {
@@ -40,11 +54,7 @@ struct Tensor
     }
 
     // Scaling
-    friend Tensor operator*
-    (
-        const double& s,
-        const Tensor& t
-    )
+    friend Tensor operator* ( const double& s, const Tensor& t )
     {
         return
         {
@@ -54,11 +64,7 @@ struct Tensor
             s* t.yy
         };
     }
-    friend Tensor operator*
-    (
-        const Tensor& t,
-        const double& s
-    )
+    friend Tensor operator* ( const Tensor& t, const double& s )
     {
         return
         {
@@ -69,11 +75,7 @@ struct Tensor
         };
     }
 
-    friend Tensor operator/
-    (
-        const Tensor& t,
-        const double& s
-    )
+    friend Tensor operator/ ( const Tensor& t, const double& s )
     {
         return
         {
@@ -85,11 +87,7 @@ struct Tensor
     }
 
     // Outer product
-    friend Tensor operator*
-    (
-        const Vector& v1,
-        const Vector& v2
-    )
+    friend Tensor operator* ( const Vector& v1, const Vector& v2 )
     {
         return
         {
@@ -101,11 +99,7 @@ struct Tensor
     }
 
     // Vector tensor dot product
-    friend Vector operator&
-    (
-        const Vector& v,
-        const Tensor& t
-    )
+    friend Vector operator& ( const Vector& v, const Tensor& t )
     {
         return 
         {
@@ -113,11 +107,7 @@ struct Tensor
             v.x * t.xy + v.y * t.yy
         };
     }
-    friend Vector operator&
-    (
-        const Tensor& t,
-        const Vector& v
-    )
+    friend Vector operator& ( const Tensor& t, const Vector& v )
     {
         return
         {

@@ -19,28 +19,13 @@ template<class Type>
 class fvMatrix;
 
 template<class Type>
-fvMatrix<Type> operator+(const fvMatrix<Type>& A, const fvMatrix<Type>& B);
+fvMatrix<Type> operator+(fvMatrix<Type>, const fvMatrix<Type>&);
 
 template<class Type>
-fvMatrix<Type> operator+(fvMatrix<Type>&& A, const fvMatrix<Type>& B);
+fvMatrix<Type> operator-(fvMatrix<Type>, const fvMatrix<Type>&);
 
 template<class Type>
-fvMatrix<Type> operator+(const fvMatrix<Type>& A, fvMatrix<Type>&& B);
-
-template<class Type>
-fvMatrix<Type> operator+(fvMatrix<Type>&& A, fvMatrix<Type>&& B);
-
-template<class Type>
-fvMatrix<Type> operator-(const fvMatrix<Type>& A, const fvMatrix<Type>& B);
-
-template<class Type>
-fvMatrix<Type> operator-(fvMatrix<Type>&& A, const fvMatrix<Type>& B);
-
-template<class Type>
-fvMatrix<Type> operator-(const fvMatrix<Type>& A, fvMatrix<Type>&& B);
-
-template<class Type>
-fvMatrix<Type> operator-(fvMatrix<Type>&& A, fvMatrix<Type>&& B);
+fvMatrix<Type> operator==(fvMatrix<Type>, const volField<Type>&);
 
 
 // Class Definition
@@ -97,10 +82,10 @@ public:
         );
 
         //- Copy constructor
-        fvMatrix(fvMatrix& matrix);
+        fvMatrix(const fvMatrix& matrix) = default;
 
-        //- Copy constructor for rvalue
-        fvMatrix(fvMatrix&& matrix);
+        //- Move constructor
+        fvMatrix(fvMatrix&& matrix) = default;
         
 
     // Member Functions
@@ -153,6 +138,15 @@ public:
         //- Solve matrix
         linearSolver::SolverPerformance solve();
 
+        //- Matrix relaxation (no boundary contribution)
+        void relax();
+
+        //- diag plus average boundary contribution
+        Field<double> A() const;
+
+        //- Off diagnal + source + boundary contribution
+        Field<Type> H() const;
+
 
     // Member Operators
 
@@ -169,25 +163,12 @@ public:
 
     // Friend Operators
 
-        //- lvalue + lvalue
-        friend fvMatrix operator+(const fvMatrix& A, const fvMatrix& B);
+        //- If the first argument is rvalue, std::move() is used
+        friend fvMatrix operator+(fvMatrix A, const fvMatrix& B);
 
-        //- rvalue + lvalue
-        friend fvMatrix operator+(fvMatrix&& A, const fvMatrix& B);
+        friend fvMatrix operator-(fvMatrix A, const fvMatrix& B);
 
-        //- lvalue + rvalue
-        friend fvMatrix operator+(const fvMatrix& A, fvMatrix&& B);
-
-        //- rvalue + rvalue
-        friend fvMatrix operator+(fvMatrix&& A, fvMatrix&& B);
-
-        friend fvMatrix operator-(const fvMatrix& A, const fvMatrix& B);
-
-        friend fvMatrix operator-(fvMatrix&& A, const fvMatrix& B);
-
-        friend fvMatrix operator-(const fvMatrix& A, fvMatrix&& B);
-
-        friend fvMatrix operator-(fvMatrix&& A, fvMatrix&& B);
+        friend fvMatrix operator==(fvMatrix A, const volField<Type>& su);
 };
 
 

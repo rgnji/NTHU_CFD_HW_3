@@ -1,6 +1,7 @@
 #ifndef pTraits_H
 #define pTraits_H
 
+#include "Tensor.h"
 #include "utility/Vector.h"
 #include "utility/Tensor.h"
 #include <stdexcept>
@@ -15,6 +16,7 @@ template<> struct pTraits<double>
     static constexpr double one = 1.0;
     static constexpr int nComponents = 1;
     using ascend = Vector;
+    using product = double;
 
     static double& component(double& value, int n)
     {
@@ -24,6 +26,10 @@ template<> struct pTraits<double>
     {
         return "";
     }
+    static double average(const double& value)
+    {
+        return value;
+    }
 };
 
 template<> struct pTraits<Vector>
@@ -32,6 +38,7 @@ template<> struct pTraits<Vector>
     static constexpr Vector one{1.0, 1.0};
     static constexpr int nComponents = 2;
     using ascend = Tensor;
+    using product = Tensor;
 
     static double& component(Vector& value, int n)
     {
@@ -54,6 +61,10 @@ template<> struct pTraits<Vector>
         std::vector<std::string> words{"x", "y"};
         return words[n];
     }
+    static double average(const Vector& value)
+    {
+        return (value.x + value.y) / 2.0;
+    }
 };
 
 template<> struct pTraits<Tensor>
@@ -62,6 +73,7 @@ template<> struct pTraits<Tensor>
     static constexpr Tensor one{1.0, 1.0, 1.0, 1.0};
     static constexpr int nComponents = 4;
     using ascend = Tensor;
+    using product = Tensor;
 
     static double& component(Tensor& value, int n)
     {
@@ -85,6 +97,10 @@ template<> struct pTraits<Tensor>
 
         std::vector<std::string> words{"xx", "xy", "yx", "yy"};
         return words[n];
+    }
+    static double average(const Tensor& value)
+    {
+        return (value.xx + value.xy + value.yx + value.yy) / 4.0;
     }
 };
 

@@ -6,13 +6,16 @@
 
 void solvers::incompressible::momentumPredictor()
 {
+    using namespace fv;
+
     auto& U(U_);
 
-    phi = std::make_unique<surfaceField<double>>
+    phi_ = std::make_unique<surfaceField<double>>
     (
         mesh_,
-        fv::interpolate(U_) & mesh_.Sf()
+        fvc::interpolate(U) & mesh_.Sf()
     );
+    surfaceField<double>& phi(*phi_);
 
     const surfaceField<double> phiU
     (
@@ -20,12 +23,14 @@ void solvers::incompressible::momentumPredictor()
         mu_ * mesh_.magSf()
     );
 
-    UEqn =
-        std::make_unique<fvMatrix<Vector>>
-        (
-           fvm::ddt(U) + fvm::div(phi, U) + fvm::laplacian(phiU, U)
-        );
+    UEqn_ = std::make_unique<fvMatrix<Vector>>
+    (
+        fvm::ddt(U) + fvm::div(phi, U)
+      - fvm::laplacian(phiU, U)
+    );
+    fvMatrix<Vector>& UEqn = *UEqn_;
 
-    UEqn->solve();
+    UEqn.relax();
+    solve(UEqn == - fvc::grad(p_));
     U.correctBoundaryConditions();
 }

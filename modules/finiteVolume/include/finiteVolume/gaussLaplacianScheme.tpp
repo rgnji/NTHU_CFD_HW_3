@@ -32,10 +32,10 @@ fvMatrix<Type> gaussLaplacianScheme<Type>::fvmLaplacian
 
         Type flux = phi_[f] * mesh_.deltaCoeffs(f);
 
-        matrix.diagList()[owner] += flux;
-        matrix.upperList()[nbr] -= flux;
-        matrix.diagList()[nbr] += flux;
-        matrix.lowerList()[owner] -= flux;
+        matrix.diagList()[owner] -= flux;
+        matrix.upperList()[nbr] += flux;
+        matrix.diagList()[nbr] -= flux;
+        matrix.lowerList()[owner] += flux;
     }
 
     for (int p = 0; p < mesh_.nPatches(); p++)
@@ -46,8 +46,8 @@ fvMatrix<Type> gaussLaplacianScheme<Type>::fvmLaplacian
 
         for (int f = 0; f < patch.nFaces(); f++)
         {
-            matrix.internalCoeffsList()[p][f] += pf.gradientInternalCoeffs()[f];
-            matrix.boundaryCoeffsList()[p][f] += pf.gradientBoundaryCoeffs()[f];
+            matrix.internalCoeffsList()[p][f] -= pf.gradientInternalCoeffs()[f];
+            matrix.boundaryCoeffsList()[p][f] -= pf.gradientBoundaryCoeffs()[f];
         }
     }
 
