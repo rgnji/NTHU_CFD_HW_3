@@ -17,7 +17,7 @@ class upwind
     // Private Member
 
         //- Face flux
-        const surfaceField<Type>& phi_;
+        const surfaceField<double>& phi_;
 
 
 protected:
@@ -25,7 +25,7 @@ protected:
     // Protected Member Functions
 
         //- Calculate weights
-        virtual void calcWeights() override;
+        virtual surfaceField<double> calcWeights() override;
 
 
 public:
@@ -36,7 +36,7 @@ public:
         upwind
         (
             const orthoSquareMesh& mesh,
-            const surfaceField<Type>& phi,
+            const surfaceField<double>& phi,
             const Dictionary& dict
         );
 

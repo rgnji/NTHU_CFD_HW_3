@@ -12,12 +12,12 @@ lduMatrix::lduMatrix(const orthoSquareMesh& mesh)
 	diag_(mesh.nCells()),
 	lower_(mesh.nInternalFaces()),
 	upper_(mesh.nInternalFaces()),
-	owner_(mesh.owner()),
-	neighbor_(mesh.neighbor()),
+	owner_(mesh.owner().field()),
+	neighbor_(mesh.neighbor().field()),
 	ownerStart_(mesh.nCells()+1, 0),
 	losortStart_(mesh.nCells()+1, 0)
 {
-	losortAddr_.reserve(mesh.nInternalFaces());
+	losortAddr_.resize(mesh.nInternalFaces());
 
 	buildLduAddressing();
 }
@@ -43,19 +43,6 @@ lduMatrix::lduMatrix
 	ownerStart_(ownerStart),
 	losortAddr_(losortAddr),
 	losortStart_(losortStart)
-{}
-
-
-lduMatrix::lduMatrix(const lduMatrix& matrix)
-:
-	diag_(matrix.diag_),
-	lower_(matrix.lower_),
-	upper_(matrix.upper_),
-	owner_(matrix.owner_),
-	neighbor_(matrix.neighbor_),
-	ownerStart_(matrix.ownerStart_),
-	losortAddr_(matrix.losortAddr_),
-	losortStart_(matrix.losortStart_)
 {}
 
 

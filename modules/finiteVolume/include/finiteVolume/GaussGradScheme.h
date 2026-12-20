@@ -6,7 +6,7 @@
 #include "field/volField.h"
 #include "utility/pTraits.h"
 #include "utility/orthoSquareMesh.h"
-#include "finiteVolume/interpolation.h"
+#include "finiteVolume/linear.h"
 
 
 template<class Type>
@@ -18,7 +18,7 @@ class GaussGradScheme
     const orthoSquareMesh& mesh_;
 
     //- Linear interpolation scheme
-    const interpolation<Type> scheme_;
+    const interpolationScheme::linear<Type> scheme_;
 
 
 public:

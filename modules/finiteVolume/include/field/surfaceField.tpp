@@ -2,6 +2,8 @@
 
 #include "field/Field.h"
 #include "field/surfaceField.h"
+#include <algorithm>
+#include <utility>
 
 
 // * * * * * * * * * * * * * * * Constructor * * * * * * * * * * * * * * * * //
@@ -63,4 +65,108 @@ template<class Type>
 const Type& surfaceField<Type>::operator[](const int& a) const
 {
     return Field<Type>::operator[](a);
+}
+
+
+template<class Type>
+surfaceField<Type>& surfaceField<Type>::operator+=(const surfaceField<Type>& A)
+{
+    std::transform
+    (
+        this->field().begin(),
+        this->field().end(),
+        A.field().begin(),
+        this->fieldList().begin(),
+        [](Type a, Type b)
+        {
+            return a + b;
+        }
+    );
+    return *this;
+}
+
+
+template<class Type>
+surfaceField<Type>& surfaceField<Type>::operator-=(const surfaceField<Type>& A)
+{
+    std::transform
+    (
+        this->field().begin(),
+        this->field().end(),
+        A.field().begin(),
+        this->fieldList().begin(),
+        [](Type a, Type b)
+        {
+            return a - b;
+        }
+    );
+    return *this;
+}
+
+
+template<class Type>
+surfaceField<Type> surfaceField<Type>::operator-() const &
+{
+    surfaceField<Type> res(*this);
+    std::transform
+    (
+        this->field().begin(),
+        this->field().end(),
+        res.fieldList().begin(),
+        [](Type a)
+        {
+            return - a;
+        }
+    );
+    return res;
+}
+
+
+// * * * * * * * * * * * * * *  Free operators * * * * * * * * * * * * * * * //
+
+template<class Type>
+surfaceField<Type> operator+
+(
+    surfaceField<Type> A, 
+    const surfaceField<Type>& B
+)
+{
+    A += B;
+    return A;
+}
+
+
+template<class Type>
+surfaceField<Type> operator+
+(
+    const surfaceField<Type>& A, 
+    surfaceField<Type>&& B
+)
+{
+    B += A;
+    return std::move(B);
+}
+
+
+template<class Type>
+surfaceField<Type> operator-
+(
+    surfaceField<Type> A, 
+    const surfaceField<Type>& B
+)
+{
+    A -= B;
+    return A;
+}
+
+
+template<class Type>
+surfaceField<Type> operator-
+(
+    const surfaceField<Type>& A, 
+    surfaceField<Type>&& B
+)
+{
+    -B += A;
+    return std::move(B);
 }

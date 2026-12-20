@@ -134,9 +134,11 @@ linearSolver::SolverPerformance fvMatrix<Type>::solve()
 
     for (int i = 0; i < pTraits<Type>::nComponents; i++)
     {
+        correctCmpt(i);
+
         linearSolver::SolverPerformance tmp = solver->solve
         (
-            correctCmpt(i), 
+            this->diag(), 
             psi_.component(i), 
             sourceCmpt(i)
         );
@@ -213,7 +215,7 @@ void fvMatrix<Type>::relax()
 template<class Type>
 Field<double> fvMatrix<Type>::A() const
 {
-    volField<double> res(this->diag());
+    volField<double> res("A", psi_.mesh(), this->diag());
     const orthoSquareMesh& mesh = psi_.mesh();
 
     for (int p = 0; p < mesh.nPatches(); p++)
@@ -245,8 +247,8 @@ Field<Type> fvMatrix<Type>::H() const
         int owner = mesh.owner(f);
         int nbr = mesh.neighbor(f);
 
-        res[owner] += this->upper()[f] * psi_[nbr];
-        res[nbr] += this->lower()[f] * psi_[owner];
+        res[owner] -= this->upper()[f] * psi_[nbr];
+        res[nbr] -= this->lower()[f] * psi_[owner];
     }
 
     for (int p = 0; p < mesh.nPatches(); p++)
@@ -263,6 +265,34 @@ Field<Type> fvMatrix<Type>::H() const
     res /= mesh.V();
 
     return res;
+}
+
+
+template<class Type>
+surfaceField<Type> fvMatrix<Type>::flux() const
+{
+    const orthoSquareMesh& mesh(psi_.mesh());
+    surfaceField<Type> flux(mesh);
+
+    for (int f = 0; f < mesh.nInternalFaces(); f++)
+        flux[f] = 
+            this->upper()[f] * psi_[mesh.neighbor(f)] 
+          - this->lower()[f] * psi_[mesh.owner(f)];
+
+    for (int p = 0; p < mesh.nPatches(); p++)
+    {
+        const Patch& patch(mesh.patch(p));
+        const int start = patch.startFace();
+
+        for (int f = 0; f < patch.nFaces(); f++)
+        {
+            const int owner = patch.faceCells(f);
+            flux[start + f] = 
+                internalCoeffs()[p][f] * psi_[owner] - boundaryCoeffs()[p][f];
+        }
+    }
+
+    return flux;
 }
 
 
@@ -340,7 +370,7 @@ template<class Type>
 fvMatrix<Type> operator+(fvMatrix<Type> A, const fvMatrix<Type>& B)
 {
     A += B;
-    return std::move(A);
+    return A;
 }
 
 
@@ -348,13 +378,13 @@ template<class Type>
 fvMatrix<Type> operator-(fvMatrix<Type> A, const fvMatrix<Type>& B)
 {
     A -= B;
-    return std::move(A);
+    return A;
 }
 
 
 template<class Type>
 fvMatrix<Type> operator==(fvMatrix<Type> A, const volField<Type>& B)
 {
-    A.source_ += B;
+    A.source_ += (B * B.mesh().V());
     return A;
 }

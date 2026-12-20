@@ -1,13 +1,14 @@
 #pragma once
 
 #include "finiteVolume/gaussConvectionScheme.h"
+#include <string>
 
 
 template<class Type>
 gaussConvectionScheme<Type>::gaussConvectionScheme
 (
     const orthoSquareMesh& mesh,
-    const surfaceField<Type>& phi
+    const surfaceField<double>& phi
 )
 :
     mesh_(mesh),
@@ -15,7 +16,7 @@ gaussConvectionScheme<Type>::gaussConvectionScheme
     (
         interpolation<Type>::New
         (
-            "convectionScheme", 
+            mesh.dict().get<std::string>("convectionScheme"), 
             mesh, phi, mesh.dict()
         )
     ),
@@ -40,21 +41,27 @@ fvMatrix<Type> gaussConvectionScheme<Type>::fvmDiv
         double weight = weights[f];
 
         matrix.diagList()[owner] += flux * weight;
-        matrix.upperList()[nbr] -= flux * (1 - weight);
+        matrix.upperList()[f] += flux * (1 - weight);
         matrix.diagList()[nbr] -= flux * (1 - weight);
-        matrix.lowerList()[owner] += flux * weight;
+        matrix.lowerList()[f] -= flux * weight;
     }
+
+    if (scheme_.corrected())
+        matrix == scheme_.correction(psi);
 
     for (int p = 0; p < mesh_.nPatches(); p++)
     {
         const Patch& patch = mesh_.patch(p);
         const PatchField<Type>& pf = psi.boundary(p);
+        const auto& valueInternalCoeffs = pf.valueInternalCoeffs();
+        const auto& valueBoundaryCoeffs = pf.valueBoundaryCoeffs();
         const int start = patch.startFace();
 
         for (int f = 0; f < patch.nFaces(); f++)
         {
-            matrix.internalCoeffsList()[p][f] += pf.valueInternalCoeffs()[f];
-            matrix.boundaryCoeffsList()[p][f] += pf.valueBoundaryCoeffs()[f];
+            double flux = phi_[start + f];
+            matrix.internalCoeffsList()[p][f] += valueInternalCoeffs[f] * flux;
+            matrix.boundaryCoeffsList()[p][f] += valueBoundaryCoeffs[f] * flux;
         }
     }
 
@@ -73,9 +80,10 @@ volField<Type> gaussConvectionScheme<Type>::fvcDiv()
         int owner = mesh.owner(f);
         int nbr = mesh.neighbor(f);
 
-        res[owner] += phi_[f] * mesh.magSf(f);
-        res[nbr] += phi_[f] * mesh.magSf(f);
+        res[owner] += phi_[f];
+        res[nbr] -= phi_[f];
     }
+    res /= mesh.V();
 
     return res;
 }

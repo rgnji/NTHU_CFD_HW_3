@@ -2,7 +2,8 @@
 #define volField_H
 
 #include "field/Field.h"
-#include "utility/pTraits.h"
+#include "utility/Tensor.h"
+#include "utility/Vector.h"
 #include <string>
 #include <memory>
 
@@ -18,7 +19,7 @@ template<class Type>
 class volField;
 
 
-// Forward declaration of friend operators
+// Free operators
 template<class Type>
 volField<Type> operator+
 (
@@ -34,16 +35,30 @@ volField<Type> operator+
 );
 
 template<class Type>
-volField<typename pTraits<Type>::product> operator*
+volField<Type> operator-
 (
     volField<Type>,
     const volField<Type>&
 );
 
 template<class Type>
+volField<Type> operator-
+(
+    const volField<Type>&,
+    volField<Type>&&
+);
+
+template<class Type>
 volField<Type> operator*
 (
-    const volField<double>&,
+    volField<Type>, 
+    double
+);
+
+template<class Type>
+volField<Type> operator*
+( 
+    double,
     volField<Type>
 );
 
@@ -54,7 +69,21 @@ volField<Type> operator*
     const volField<double>&
 );
 
+template<class Type>
+volField<Type> operator*
+(
+    const volField<double>&,
+    volField<Type>
+);
 
+volField<Tensor> operator*
+(
+    volField<Vector>,
+    const volField<Vector>&
+);
+
+
+// Class Definition
 template<class Type>
 class volField
 :
@@ -95,9 +124,6 @@ public:
             const Field<Type>& field
         );
 
-        //- Copy constructor
-        volField(const volField&) = default;
-
 
     // Member Functions
 
@@ -132,7 +158,7 @@ public:
         void storePrevIter();
 
         //- Access old flow field
-        const volField& prevIter();
+        const volField& prevIter() const;
 
         //- Relaxation
         void relax();
@@ -151,42 +177,9 @@ public:
 
         volField& operator*=(const volField<double>&);
 
-        void operator=(volField);
+        volField operator-() const &;
 
-        volField<Type> operator-() &&;
-
-
-    // Friend operators
-
-        friend volField operator+
-        (
-            volField,
-            const volField&
-        );
-
-        friend volField operator+
-        (
-            const volField&,
-            volField&&
-        );
-
-        friend volField<typename pTraits<Type>::product> operator*
-        (
-            volField<Type>, 
-            const volField<Type> &
-        );
-
-        friend volField operator*
-        (
-            const volField<double>&,
-            volField
-        );
-
-        friend volField operator*
-        (
-            volField,
-            const volField<double>&
-        );
+        volField operator-() &&;
 };
 
 

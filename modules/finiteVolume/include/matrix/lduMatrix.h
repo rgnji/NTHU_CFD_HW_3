@@ -100,9 +100,6 @@ public:
             const std::vector<int>& losortStart
         );
 
-        //- Copy constructor
-        lduMatrix(const lduMatrix& matrix);
-
 
     // Member functions
 

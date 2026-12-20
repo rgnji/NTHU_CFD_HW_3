@@ -69,10 +69,7 @@ public:
         }
 
         // Return reciprocal of distance from cell center to face center
-        const std::vector<double>& deltaCoeffs() const
-        {
-            return deltaCoeff_;
-        }
+        std::span<const double> deltaCoeffs() const;
         
         // Access internal cells next to the boundary
         std::span<const int> faceCells() const;

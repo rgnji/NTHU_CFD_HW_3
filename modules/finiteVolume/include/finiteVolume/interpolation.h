@@ -25,14 +25,11 @@ protected:
         //- Reference of mesh
         const orthoSquareMesh& mesh_;
 
-        //- Weights of owner
-        surfaceField<double> weights_;
-
 
     // Protected Member Functions
 
         //- Calculate weights
-        virtual void calcWeights() = 0;
+        virtual surfaceField<double> calcWeights() = 0;
 
 
 public:
@@ -69,10 +66,16 @@ public:
 
     // Member Functions
 
+        //- Return mesh
+        const orthoSquareMesh& mesh() const
+        {
+            return mesh_;
+        }
+
         //- Calculate weights
         const surfaceField<double>& weights() const
         {
-            return weights_;
+            return calcWeights();
         }
 
         //- Deferred correction flag
@@ -82,7 +85,7 @@ public:
         }
 
         //- Calculate deferred correction
-        virtual Field<Type> correction(const volField<Type>& psi) const {}
+        virtual Field<Type> correction(const volField<Type>& psi) const {return;}
 
         //- Calculate face flux
         surfaceField<Type> interpolate
@@ -90,6 +93,9 @@ public:
             const volField<Type>& psi
         ) const;
 };
+
+
+#include "finiteVolume/interpolation.tpp"
 
 
 #endif

@@ -23,7 +23,7 @@ volField<Type>::volField
     const Dictionary& dict
 )
 :
-    Field<Type>(mesh.nCells(), dict.get<double>("initialValue")),
+    Field<Type>(mesh.nCells(), dict.get<Type>("initialValue")),
     name_(name),
     mesh_(mesh)
 {
@@ -77,7 +77,7 @@ void volField<Type>::storePrevIter()
 
 
 template<class Type>
-const volField<Type>& volField<Type>::prevIter()
+const volField<Type>& volField<Type>::prevIter() const
 {
     return *old_;
 }
@@ -89,7 +89,7 @@ void volField<Type>::relax()
     const Dictionary& dict = mesh_.dict();
     double alpha = dict.subDict("relax").get<double>(name_);
 
-    this->fieldList() = alpha * this->field() + (1 - alpha) * old_->field();
+    *this = alpha * (*this) + (1 - alpha) * old_;
 }
 
 
@@ -161,16 +161,16 @@ volField<Type>& volField<Type>::operator*=(const volField<double>& s)
 
 
 template<class Type>
-void volField<Type>::operator=(volField<Type> field)
+volField<Type> volField<Type>::operator-() const &
 {
-    this->fieldList() = field.field();
+    return Field<Type>::operator-();
 }
 
 
 template<class Type>
 volField<Type> volField<Type>::operator-() &&
 {
-    return Field<Type>::operator-(*this);
+    return Field<Type>::operator-();
 }
 
 
@@ -184,7 +184,7 @@ volField<Type> operator+
 )
 {
     A += B;
-    return std::move(A);
+    return A;
 }
 
 
@@ -201,24 +201,72 @@ volField<Type> operator+
 
 
 template<class Type>
-volField<typename pTraits<Type>::product> operator*
+volField<Type> operator-
 (
-    volField<Type> A, 
+    volField<Type> A,
     const volField<Type>& B
+)
+{
+    A -= B;
+    return A;
+}
+
+
+template<class Type>
+volField<Type> operator-
+(
+    const volField<Type>& A,
+    volField<Type>&& B
+)
+{
+    -B += A;
+    return std::move(B);
+}
+
+
+template<class Type>
+volField<Type> operator*
+(
+    volField<Type> A,
+    double s
+)
+{
+    A *= s;
+    return A;
+}
+
+
+template<class Type>
+volField<Type> operator*
+(
+    double s,
+    volField<Type> A
+)
+{
+    A *= s;
+    return A;
+}
+
+
+template<class Type>
+volField<Type> operator*
+(
+    volField<Type> A,
+    const volField<double>& s
 )
 {
     std::transform
     (
-        A.field_.begin(),
-        A.field_.end(),
-        B.field_.begin(),
-        A.field_.begin(),
-        [](Type a, Type b)
+        A.fieldList().begin(),
+        A.fieldList().end(),
+        s.field().begin(),
+        A.fieldList().begin(),
+        [](Type a, double value)
         {
-            return a * b;
+            return a * value;
         }
     );
-    return std::move(A);
+    return A;
 }
 
 
@@ -229,5 +277,39 @@ volField<Type> operator*
     volField<Type> A
 )
 {
+    std::transform
+    (
+        A.fieldList().begin(),
+        A.fieldList().end(),
+        s.field().begin(),
+        A.fieldList().begin(),
+        [](Type a, double value)
+        {
+            return a * value;
+        }
+    );
+    return A;
+}
 
+
+volField<Tensor> operator*
+(
+    const volField<Vector>& A, 
+    const volField<Vector>& B
+)
+{
+    volField<Tensor> C("", A.mesh(), Field<Tensor>());
+
+    std::transform
+    (
+        A.field().begin(),
+        A.field().end(),
+        B.field().begin(),
+        C.fieldList().begin(),
+        [](Vector a, Vector b)
+        {
+            return a * b;
+        }
+    );
+    return C;
 }

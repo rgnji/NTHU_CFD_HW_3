@@ -4,6 +4,7 @@
 
 #include "auxiliary.h"
 #include "matrix/fvMatrix.h"
+#include <memory>
 
 
 void solvers::incompressible::pressureCorrector()
@@ -26,8 +27,12 @@ void solvers::incompressible::pressureCorrector()
     );
 
     pEqn.solve();
+    phi_ = std::make_unique<surfaceField<double>>
+    (
+        phiHbyA - pEqn.flux()
+    );
     p.relax();
 
-    U = HbyA + rAU * fvc::grad(p);
+    U = HbyA - rAU * fvc::grad(p);
     U.correctBoundaryConditions();
 }

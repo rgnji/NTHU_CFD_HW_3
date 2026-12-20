@@ -6,6 +6,40 @@
 #include <vector>
 
 
+// Free operators
+template<class Type>
+class surfaceField;
+
+template<class Type>
+surfaceField<Type> operator+
+(
+    surfaceField<Type>, 
+    const surfaceField<Type>&
+);
+
+template<class Type>
+surfaceField<Type> operator+
+(
+    const surfaceField<Type>&, 
+    surfaceField<Type>&&
+);
+
+template<class Type>
+surfaceField<Type> operator-
+(
+    surfaceField<Type>, 
+    const surfaceField<Type>&
+);
+
+template<class Type>
+surfaceField<Type> operator-
+(
+    const surfaceField<Type>&, 
+    surfaceField<Type>&&
+);
+
+
+// Class Definition
 template<class Type>
 class surfaceField
 :
@@ -41,12 +75,6 @@ public:
             const Field<Type>& field
         );
 
-        //- Copy constructor
-        surfaceField(const surfaceField&) = default;
-
-        //- Move constructor
-        surfaceField(surfaceField&&) = default;
-
 
     // Member Functions
 
@@ -62,6 +90,12 @@ public:
         Type& operator[](const int& a);
 
         const Type& operator[](const int& a) const;
+
+        surfaceField& operator+=(const surfaceField&);
+
+        surfaceField& operator-=(const surfaceField&);
+
+        surfaceField operator-() const &;
 };
 
 

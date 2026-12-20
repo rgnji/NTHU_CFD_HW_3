@@ -1,6 +1,7 @@
 #ifndef fvMatrix_H
 #define fvMatrix_H
 
+#include "field/surfaceField.h"
 #include "linearSolver/linearSolver.h"
 #include "matrix/lduMatrix.h"
 #include "field/Field.h"
@@ -49,7 +50,7 @@ class fvMatrix
         Field<Type> source_;
 
         //- Internal diagnal copy
-        Field<Type> copyDiag_;
+        Field<double> copyDiag_;
 
     
     // Private Member Functions
@@ -147,6 +148,9 @@ public:
         //- Off diagnal + source + boundary contribution
         Field<Type> H() const;
 
+        //- Recover flux field from lhs
+        surfaceField<Type> flux() const;
+
 
     // Member Operators
 
@@ -159,16 +163,6 @@ public:
         fvMatrix operator-() const &;
 
         fvMatrix operator-() &&;
-
-
-    // Friend Operators
-
-        //- If the first argument is rvalue, std::move() is used
-        friend fvMatrix operator+(fvMatrix A, const fvMatrix& B);
-
-        friend fvMatrix operator-(fvMatrix A, const fvMatrix& B);
-
-        friend fvMatrix operator==(fvMatrix A, const volField<Type>& su);
 };
 
 

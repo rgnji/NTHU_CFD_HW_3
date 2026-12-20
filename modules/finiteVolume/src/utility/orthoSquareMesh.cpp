@@ -4,6 +4,7 @@
 #include "field/surfaceField.h"
 #include "utility/Dictionary.h"
 #include "utility/Vector.h"
+#include "utility/VectorSpace.h"
 #include <iostream>
 #include <cmath>
 #include <memory>
@@ -35,17 +36,13 @@ orthoSquareMesh::~orthoSquareMesh() = default;
 
 void orthoSquareMesh::build()
 {
-    Field<Vector> C(nCells_);
-    Field<double> V(nCells_);
-    Field<Vector> Cf(nFaces_);
-    Field<Vector> Sf(nFaces_);
-    Field<double> magSf(nFaces_);
-    Field<double> deltaCoeffs(nFaces_);
+    Field<Vector> C, Cf, Sf;
+    Field<double> V, magSf, deltaCoeffs;
 
     // Build points
-    for (int j=0; j<Nx_; j++)
+    for (int j=0; j<Ny_; j++)
     {
-        for (int i=0; i<Ny_; i++)
+        for (int i=0; i<Nx_; i++)
         {
             int index = j * Nx_ + i;
             points_[index] = {i*dx_, j*dy_};
@@ -123,7 +120,7 @@ void orthoSquareMesh::build()
     }
 
     buildPatch(C, V, Cf, Sf, magSf, deltaCoeffs);
-    buildDeltaCoeffs(C, deltaCoeffs);
+    buildDeltaCoeffs(C, Cf, deltaCoeffs);
     buildDerived(C, V, Cf, Sf, magSf, deltaCoeffs);
 }
 
@@ -244,26 +241,6 @@ void orthoSquareMesh::buildPatch
 }
 
 
-void orthoSquareMesh::buildDerived
-(
-    Field<Vector> &C, 
-    Field<double> &V, 
-    Field<Vector> &Cf, 
-    Field<Vector> &Sf, 
-    Field<double> &magSf, 
-    Field<double> &deltaCoeffs
-)
-{
-    C_ = std::make_unique<volField<Vector>>("C", *this, C);
-    V_ = std::make_unique<volField<double>>("V", *this, V);
-    Cf_ = std::make_unique<surfaceField<Vector>>(*this, Cf);
-    Sf_ = std::make_unique<surfaceField<Vector>>(*this, Sf);
-    magSf_ = std::make_unique<surfaceField<double>>(*this, magSf);
-    deltaCoeffs_ = 
-        std::make_unique<surfaceField<double>>(*this, deltaCoeffs);
-}
-
-
 void orthoSquareMesh::buildFaces(int ownerPoint, int nbrPoint)
 {
     faces_.push_back
@@ -338,7 +315,12 @@ void orthoSquareMesh::buildVolume
 }
 
 
-void orthoSquareMesh::buildDeltaCoeffs(Field<Vector>& C, Field<double>& field)
+void orthoSquareMesh::buildDeltaCoeffs
+(
+    Field<Vector>& C, 
+    Field<Vector>& Cf,
+    Field<double>& deltaCoeffs
+)
 {
     for (int k=0; k<neighbor_.size(); k++)
     {
@@ -346,28 +328,42 @@ void orthoSquareMesh::buildDeltaCoeffs(Field<Vector>& C, Field<double>& field)
         int nbr = neighbor_[k];
         Vector ownerC = C[owner];
         Vector nbrC = C[nbr];
-
-        field.push_back
+        deltaCoeffs.push_back
         (
-            1.0
-          / pow
-            (
-                (ownerC.x - nbrC.x) * (ownerC.x - nbrC.x)
-              + (ownerC.y - nbrC.y) * (ownerC.y - nbrC.y),
-                0.5
-            )
+            1.0 / magnitude(ownerC - nbrC)
         );
     }
 
-    for (int k=0; k<patches_.size(); k++)
+    for (int k = neighbor_.size(); k < owner_.size(); k++)
     {
-        field.fieldList().insert
+        int owner = owner_[k];
+        Vector cellCenter = C[owner];
+        Vector faceCenter = Cf[k];
+        deltaCoeffs.push_back
         (
-            field.fieldList().end(),
-            patches_[k].deltaCoeffs().begin(),
-            patches_[k].deltaCoeffs().end()
+            1.0 /magnitude(cellCenter - faceCenter)
         );
     }
+}
+
+
+void orthoSquareMesh::buildDerived
+(
+    Field<Vector> &C, 
+    Field<double> &V, 
+    Field<Vector> &Cf, 
+    Field<Vector> &Sf, 
+    Field<double> &magSf, 
+    Field<double> &deltaCoeffs
+)
+{
+    C_ = std::make_unique<volField<Vector>>("C", *this, C);
+    V_ = std::make_unique<volField<double>>("V", *this, V);
+    Cf_ = std::make_unique<surfaceField<Vector>>(*this, Cf);
+    Sf_ = std::make_unique<surfaceField<Vector>>(*this, Sf);
+    magSf_ = std::make_unique<surfaceField<double>>(*this, magSf);
+    deltaCoeffs_ = 
+        std::make_unique<surfaceField<double>>(*this, deltaCoeffs);
 }
 
 

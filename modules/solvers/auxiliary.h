@@ -20,7 +20,7 @@ template<class Type>
 fvMatrix<Type> div
 (
     const surfaceField<double>&,
-    const volField<Type>&
+    volField<Type>&
 );
 
 
@@ -28,7 +28,7 @@ template<class Type>
 fvMatrix<Type> laplacian
 (
     const surfaceField<double>&,
-    const volField<Type>&
+    volField<Type>&
 );
 
 
@@ -43,7 +43,7 @@ fvMatrix<typename pTraits<Type>::product> laplacian
 template<class Type>
 fvMatrix<Type> ddt
 (
-    const volField<Type>&
+    volField<Type>&
 );
 
 
@@ -68,7 +68,7 @@ volField<typename pTraits<Type>::ascend> grad
 );
 
 
-surfaceField<double> flux
+inline surfaceField<double> flux
 (
     const volField<Vector>&
 );

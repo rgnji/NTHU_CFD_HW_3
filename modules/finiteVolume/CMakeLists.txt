@@ -4,7 +4,6 @@ add_library(finiteVolume OBJECT
     src/linearSolver/GaussSeidel.cpp
     src/linearSolver/linearSolver.cpp
     src/matrix/lduMatrix.cpp
-    src/matrix/Register.cpp
     src/utility/orthoSquareMesh.cpp
     src/utility/Patch.cpp
 )

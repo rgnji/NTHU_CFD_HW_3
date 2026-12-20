@@ -19,13 +19,13 @@ template<class Type>
 fvMatrix<Type> fvm::div
 (
     const surfaceField<double>& phi,
-    const volField<Type>& psi
+    volField<Type>& psi
 )
 {
     const orthoSquareMesh& mesh = psi.mesh();
     const Dictionary& dict = mesh.dict();
 
-    return gaussConvectionScheme<Type>(mesh, phi, dict).fvmDiv(psi);
+    return gaussConvectionScheme<Type>(mesh, phi).fvmDiv(psi);
 }
 
 
@@ -33,7 +33,7 @@ template<class Type>
 fvMatrix<Type> fvm::laplacian
 (
     const surfaceField<double>& phi,
-    const volField<Type>& psi
+    volField<Type>& psi
 )
 {
     const orthoSquareMesh& mesh = psi.mesh();
@@ -45,24 +45,24 @@ fvMatrix<Type> fvm::laplacian
 template<class Type>
 fvMatrix<typename pTraits<Type>::product> fvm::laplacian
 (
-    const volField<Type>& A, 
-    const volField<Type>& B
+    const volField<Type>& phi, 
+    const volField<Type>& psi
 )
 {
-    const orthoSquareMesh& mesh = A.mesh();
+    const orthoSquareMesh& mesh = psi.mesh();
 
     return gaussLaplacianScheme<Type>
     (
         mesh,
         surfaceField<Type>(mesh, pTraits<Type>::zero)
-    ).fvmLaplacian(A * B);
+    ).fvmLaplacian(phi * psi);
 }
 
 
 template<class Type>
 fvMatrix<Type> fvm::ddt
 (
-    const volField<Type>& psi
+    volField<Type>& psi
 )
 {
     const orthoSquareMesh& mesh = psi.mesh();
@@ -92,7 +92,7 @@ volField<typename pTraits<Type>::ascend> fvc::grad
 }
 
 
-surfaceField<double> fvc::flux(const volField<Vector>& psi)
+inline surfaceField<double> fvc::flux(const volField<Vector>& psi)
 {
     auto phi(interpolate(psi));
     return std::move(phi & psi.mesh().Sf());

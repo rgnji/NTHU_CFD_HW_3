@@ -1,28 +1,14 @@
 #ifndef Field_H
 #define Field_H
 
+#include "utility/Tensor.h"
 #include "utility/pTraits.h"
 #include <vector>
 
 
-// Forward declaration of friend operators
+// Free operators
 template<class Type>
 class Field;
-
-template<class Type>
-Field<Type> operator*(const double&, const Field<Type>&);
-
-template<class Type>
-Field<Type> operator*(const Field<Type>&, const double&);
-
-template<class Type>
-Field<Type> operator*(Field<Type>, const Field<double>&);
-
-template<class Type>
-Field<Type> operator/(const Field<Type>&, const double&);
-
-template<class Type>
-Field<Type> operator/(const double&, const Field<Type>&);
 
 template<class Type>
 Field<Type> operator+(Field<Type>, const Field<Type>&);
@@ -35,6 +21,26 @@ Field<Type> operator-(Field<Type>, const Field<Type>&);
 
 template<class Type>
 Field<Type> operator-(const Field<Type>&, Field<Type>&&);
+
+template<class Type>
+Field<Type> operator*(Field<Type>, const double&);
+
+template<class Type>
+Field<Type> operator*(const double&, Field<Type>);
+
+template<class Type>
+Field<Type> operator*(Field<Type>, const Field<double>&);
+
+template<class Type>
+Field<Type> operator*(const Field<double>&, Field<Type>);
+
+template<class Type>
+Field<Type> operator/(Field<Type>, const double&);
+
+template<class Type>
+Field<Type> operator/(const double&, Field<Type>);
+
+Field<Tensor> operator*(const Field<Vector>&, const Field<Vector>&);
 
 
 // Class Definition
@@ -58,14 +64,8 @@ public:
         //- Construct from component
         Field(const std::vector<Type>& field);
 
-        //- Copy constructor
-        Field(const Field& field);
-
         //- Default constructor
         Field();
-
-        //- Move constructor
-        Field(Field&&) = default;
 
 
     // Member functions
@@ -128,27 +128,6 @@ public:
 
         //- For rvalue
         Field operator-() &&;
-
-
-    // Friend operators
-
-        friend Field operator*(const double& s,const Field& field);
-
-        friend Field operator*(const Field& field,const double& s);
-
-        friend Field operator*(Field A, const Field<double>& B);
-
-        friend Field operator/(const Field& field,const double& s);
-
-        friend Field operator/(const double& s, const Field& field);
-
-        friend Field operator+(Field A, const Field& B);
-
-        friend Field operator+(const Field& A, Field&& B);
-        
-        friend Field operator-(Field A, const Field& B);
-        
-        friend Field operator-(const Field& A, Field&& B);
 };
 
 

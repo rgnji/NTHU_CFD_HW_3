@@ -9,13 +9,7 @@ void solvers::incompressible::momentumPredictor()
     using namespace fv;
 
     auto& U(U_);
-
-    phi_ = std::make_unique<surfaceField<double>>
-    (
-        mesh_,
-        fvc::interpolate(U) & mesh_.Sf()
-    );
-    surfaceField<double>& phi(*phi_);
+    auto& phi(*phi_);
 
     const surfaceField<double> phiU
     (
@@ -30,7 +24,7 @@ void solvers::incompressible::momentumPredictor()
     );
     fvMatrix<Vector>& UEqn = *UEqn_;
 
-    UEqn.relax();
+    //UEqn.relax();
     solve(UEqn == - fvc::grad(p_));
     U.correctBoundaryConditions();
 }

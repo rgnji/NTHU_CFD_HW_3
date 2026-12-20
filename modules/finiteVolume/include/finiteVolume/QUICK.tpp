@@ -14,7 +14,7 @@ template<class Type>
 interpolationScheme::QUICK<Type>::QUICK
 (
     const orthoSquareMesh& mesh,
-    const surfaceField<Type>& phi,
+    const surfaceField<double>& phi,
     const Dictionary& dict
 )
 :
@@ -24,10 +24,12 @@ interpolationScheme::QUICK<Type>::QUICK
 
 
 template<class Type>
-void interpolationScheme::QUICK<Type>::calcWeights()
+surfaceField<double> interpolationScheme::QUICK<Type>::calcWeights()
 {
+    surfaceField<double> res(this->mesh());
     for (int f = 0; f < this->mesh_.nFaces(); f++)
-        this->weights_[f] = (phi_[f] >= 0.0) ? 1.0 : 0.0;
+        res[f] = (phi_[f] >= 0.0) ? 1.0 : 0.0;
+    return res;
 }
 
 
@@ -60,7 +62,7 @@ Field<Type> interpolationScheme::QUICK<Type>::correction
             D = owner;
         }
 
-        Vector dCD = mesh.C(C) - mesh.C(D);
+        Vector dCD = mesh.C(D) - mesh.C(C);
         double phiU = psi[D] - 2 * (dCD & volGrad[C]);
         double corr = 
             phi_[f] 

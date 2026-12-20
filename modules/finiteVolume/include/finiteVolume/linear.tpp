@@ -28,8 +28,9 @@ interpolationScheme::linear<Type>::linear
 
 
 template<class Type>
-void interpolationScheme::linear<Type>::calcWeights()
+surfaceField<double> interpolationScheme::linear<Type>::calcWeights()
 {
+    surfaceField<double> res(this->mesh());
     for (int f = 0; f < this->mesh_.nInternalFaces(); f++)
     {
         int owner = this->mesh_.owner(f);
@@ -39,9 +40,10 @@ void interpolationScheme::linear<Type>::calcWeights()
         Vector faceCenter = this->mesh_.Cf(f);
         Vector faceN = this->mesh_.Sf(f) / this->mesh_.magSf(f);
 
-        double dOwner = abs((ownerCenter - faceCenter) & faceN);
-        double dNbr = abs((nbrCenetr - faceCenter) & faceN);
+        double dOwner = std::abs((ownerCenter - faceCenter) & faceN);
+        double dNbr = std::abs((nbrCenetr - faceCenter) & faceN);
 
-        this->weights_[f] = dNbr / (dOwner + dNbr);
+        res[f] = dNbr / (dOwner + dNbr);
     }
+    return res;
 }

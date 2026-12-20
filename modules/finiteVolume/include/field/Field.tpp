@@ -26,14 +26,6 @@ Field<Type>::Field(int size, const Type& value)
 
 
 template<class Type>
-Field<Type>::Field(const Field<Type>& field)
-:
-    N_(field.N_),
-    field_(field.field_)
-{}
-
-
-template<class Type>
 Field<Type>::Field()
 :
     N_(0)
@@ -75,7 +67,7 @@ void Field<Type>::push_back(Type value)
 template<class Type>
 Field<Type> Field<Type>::component(int n)
 {
-    std::vector<Type> result;
+    Field<Type> result;
     for (int i = 0; i < N_; i++)
     {
         result.push_back(pTraits<Type>::component(field_[i], n));
@@ -117,8 +109,8 @@ template<class Type>
 Field<Type>& Field<Type>::operator+=(const Field<Type> &field)
 {
     const std::size_t n = field.size();
-    const Type* __restrict__ pfield = field.field_.data();
-    Type* __restrict__ pthis = field_.data();
+    const Type* pfield = field.field_.data();
+    Type* pthis = field_.data();
 
     for (int i = 0; i < n; i++)
         pthis[i] += pfield[i];
@@ -131,8 +123,8 @@ template<class Type>
 Field<Type>& Field<Type>::operator-=(const Field<Type> &field)
 {
     const std::size_t n = field.size();
-    const Type* __restrict__ pfield = field.field_.data();
-    Type* __restrict__ pthis = field_.data();
+    const Type* pfield = field.field_.data();
+    Type* pthis = field_.data();
 
     for (int i = 0; i < n; i++)
         pthis[i] -= pfield[i];
@@ -214,7 +206,7 @@ Field<Type> Field<Type>::operator-() &&
     (
         field_.begin(),
         field_.end(),
-        std::back_inserter(field_),
+        field_.begin(),
         [](Type x)
         {
             return x * -1;
@@ -228,104 +220,10 @@ Field<Type> Field<Type>::operator-() &&
 // * * * * * * * * * * * * * *  Friend operators * * * * * * * * * * * * * * //
 
 template<class Type>
-Field<Type> operator*(const double& s, const Field<Type>& field)
-{
-    std::vector<Type> result;
-    result.reserve(field.size());
-
-    const std::vector<Type>& src = field.field_;
-
-    std::transform
-    (
-        src.begin(), 
-        src.end(), 
-        std::back_inserter(result),
-        [s](Type x)
-        {
-            return x * s;
-        }
-    );
-
-    return Field<Type>(result);
-}
-
-
-template<class Type>
-Field<Type> operator*(const Field<Type>& field, const double& s)
-{
-    return s * field;
-}
-
-
-template<class Type>
-Field<Type> operator*(Field<Type> A, const Field<double>& B)
-{
-    std::transform
-    (
-        A.field_.begin(),
-        A.field_.end(),
-        B.field_.begin(),
-        A.field_.begin(),
-        [](Type a, double b)
-        {
-            return a * b;
-        }
-    );
-    return std::move(A);
-}
-
-
-template<class Type>
-Field<Type> operator/(const Field<Type>& field, const double& s)
-{
-    std::vector<Type> result;
-    result.reserve(field.size());
-    
-    const std::vector<Type>& src = field.field_;
-
-    std::transform
-    (
-        src.begin(), 
-        src.end(), 
-        std::back_inserter(result),
-        [s](Type x)
-        {
-            return x / s;
-        }
-    );
-
-    return Field<Type>(result);
-}
-
-
-template<class Type>
-Field<Type> operator/(const double& s, const Field<Type>& field)
-{
-    std::vector<Type> result;
-    result.reserve(field.size());
-    
-    const std::vector<Type>& src = field.field_;
-
-    std::transform
-    (
-        src.begin(), 
-        src.end(), 
-        std::back_inserter(result),
-        [s](Type x)
-        {
-            return s / x;
-        }
-    );
-
-    return Field<Type>(result);
-}
-
-
-template<class Type>
 Field<Type> operator+(Field<Type> A, const Field<Type>& B)
 {
     A += B;
-    return std::move(A);
+    return A;
 }
 
 
@@ -341,7 +239,7 @@ template<class Type>
 Field<Type> operator-(Field<Type> A, const Field<Type>& B)
 {
     A -= B;
-    return std::move(A);
+    return A;
 }
 
 
@@ -351,4 +249,129 @@ Field<Type> operator-(const Field<Type>& A, Field<Type>&& B)
     B.negate();
     B += A;
     return std::move(B);
+}
+
+
+template<class Type>
+Field<Type> operator*(Field<Type> field, const double& s)
+{
+    std::transform
+    (
+        field.field().begin(),
+        field.field().end(),
+        field.fieldList().begin(),
+        [s](Type a)
+        {
+            return a * s;
+        }
+    );
+    return field;
+}
+
+
+template<class Type>
+Field<Type> operator*(const double& s, Field<Type> field)
+{
+    std::transform
+    (
+        field.field().begin(),
+        field.field().end(),
+        field.fieldList().begin(),
+        [s](Type a)
+        {
+            return a * s;
+        }
+    );
+    return field;
+}
+
+
+template<class Type>
+Field<Type> operator*(Field<Type> A, const Field<double>& B)
+{
+    std::transform
+    (
+        A.field().begin(),
+        A.field().end(),
+        B.field().begin(),
+        A.fieldList().begin(),
+        [](Type a, double b)
+        {
+            return a * b;
+        }
+    );
+    return A;
+}
+
+
+template<class Type>
+Field<Type> operator*(const Field<double>& B, Field<Type> A)
+{
+    std::transform
+    (
+        A.field().begin(),
+        A.field().end(),
+        B.field().begin(),
+        A.fieldList().begin(),
+        [](Type a, double b)
+        {
+            return a * b;
+        }
+    );
+    return A;
+}
+
+
+template<class Type>
+Field<Type> operator/(Field<Type> field, const double& s)
+{
+    std::transform
+    (
+        field.field().begin(), 
+        field.field().end(), 
+        field.fieldList().begin(),
+        [s](Type x)
+        {
+            return x / s;
+        }
+    );
+
+    return field;
+}
+
+
+template<class Type>
+Field<Type> operator/(const double& s, Field<Type> field)
+{
+    std::transform
+    (
+        field.field().begin(), 
+        field.field().end(), 
+        field.fieldList().begin(),
+        [s](Type x)
+        {
+            return s / x;
+        }
+    );
+
+    return field;
+}
+
+
+Field<Tensor> operator*(const Field<Vector>& A, const Field<Vector>& B)
+{
+    Field<Tensor> C;
+
+    std::transform
+    (
+        A.field().begin(),
+        A.field().end(),
+        B.field().begin(),
+        C.fieldList().begin(),
+        [](Vector a, Vector b)
+        {
+            return a * b;
+        }
+    );
+    return C;
 }

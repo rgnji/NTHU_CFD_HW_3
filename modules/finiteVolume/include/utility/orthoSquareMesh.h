@@ -5,6 +5,7 @@
 #include "utility/Vector.h"
 #include "utility/Dictionary.h"
 #include "utility/Patch.h"
+#include <array>
 #include <memory>
 #include <string>
 
@@ -42,7 +43,7 @@ class orthoSquareMesh
             Field<Vector> points_;
 
             // Faces(2 points form a face in 2D meshes)
-            Field<Field<int>> faces_;
+            Field<std::array<int, 2>> faces_;
 
             // Cell of smaller index in a pair
             Field<int> owner_;
@@ -97,17 +98,6 @@ class orthoSquareMesh
             Field<double>& deltaCoeffs
         );
 
-        //- Put temperary Field into surfaceField and volField
-        void buildDerived
-        (
-            Field<Vector>& C,
-            Field<double>& V,
-            Field<Vector>& Cf,
-            Field<Vector>& Sf,
-            Field<double>& magSf,
-            Field<double>& deltaCoeffs
-        );
-
         //- face
         void buildFaces(int pointOwner, int pointNbr);
         
@@ -144,7 +134,23 @@ class orthoSquareMesh
         );
 
         //- deltaCoeffs
-        void buildDeltaCoeffs(Field<Vector>& C, Field<double>& field);
+        void buildDeltaCoeffs
+        (
+            Field<Vector>& C, 
+            Field<Vector>& Cf,
+            Field<double>& deltaCoeffs
+        );
+
+        //- Put temperary Field into surfaceField and volField
+        void buildDerived
+        (
+            Field<Vector>& C,
+            Field<double>& V,
+            Field<Vector>& Cf,
+            Field<Vector>& Sf,
+            Field<double>& magSf,
+            Field<double>& deltaCoeffs
+        );
 
         
 public:
@@ -214,7 +220,7 @@ public:
         {
             return points_;
         }
-        const Field<Field<int>>& faces() const
+        const Field<std::array<int, 2>>& faces() const
         {
             return faces_;
         }

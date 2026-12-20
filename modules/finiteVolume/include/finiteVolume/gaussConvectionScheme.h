@@ -20,7 +20,7 @@ class gaussConvectionScheme
         const interpolation<Type> scheme_;
 
         //- Face flux
-        const surfaceField<Type>& phi_;
+        const surfaceField<double>& phi_;
 
 
 public:
@@ -31,7 +31,7 @@ public:
         gaussConvectionScheme
         (
             const orthoSquareMesh& mesh,
-            const surfaceField<Type>& phi
+            const surfaceField<double>& phi
         );
 
 
