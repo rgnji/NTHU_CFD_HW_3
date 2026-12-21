@@ -161,6 +161,15 @@ Field<Type>& Field<Type>::operator*=(const Field<double>& s)
 
 
 template<class Type>
+Field<Type>& Field<Type>::operator/=(const double s)
+{
+    for (Type& x : field_)
+        x /= s;
+    return *this;
+}
+
+
+template<class Type>
 Field<Type>& Field<Type>::operator/=(const Field<double>& field)
 {
     std::transform

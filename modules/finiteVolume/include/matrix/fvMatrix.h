@@ -143,10 +143,10 @@ public:
         void relax();
 
         //- diag plus average boundary contribution
-        Field<double> A() const;
+        volField<double> A() const;
 
         //- Off diagnal + source + boundary contribution
-        Field<Type> H() const;
+        volField<Type> H() const;
 
         //- Recover flux field from lhs
         surfaceField<Type> flux() const;

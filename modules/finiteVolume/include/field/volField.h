@@ -21,66 +21,36 @@ class volField;
 
 // Free operators
 template<class Type>
-volField<Type> operator+
-(
-    volField<Type>,
-    const volField<Type>&
-);
+volField<Type> operator+ ( volField<Type>, const volField<Type>& );
 
 template<class Type>
-volField<Type> operator+
-(
-    const volField<Type>&,
-    volField<Type>&&
-);
+volField<Type> operator+ ( const volField<Type>&, volField<Type>&& );
 
 template<class Type>
-volField<Type> operator-
-(
-    volField<Type>,
-    const volField<Type>&
-);
+volField<Type> operator- ( volField<Type>, const volField<Type>& );
 
 template<class Type>
-volField<Type> operator-
-(
-    const volField<Type>&,
-    volField<Type>&&
-);
+volField<Type> operator- ( const volField<Type>&, volField<Type>&& );
 
 template<class Type>
-volField<Type> operator*
-(
-    volField<Type>, 
-    double
-);
+volField<Type> operator* ( volField<Type>, double );
 
 template<class Type>
-volField<Type> operator*
-( 
-    double,
-    volField<Type>
-);
+volField<Type> operator* ( double, volField<Type> );
 
 template<class Type>
-volField<Type> operator*
-(
-    volField<Type>,
-    const volField<double>&
-);
+volField<Type> operator* ( volField<Type>, const volField<double>& );
 
 template<class Type>
-volField<Type> operator*
-(
-    const volField<double>&,
-    volField<Type>
-);
+volField<Type> operator* ( const volField<double>&, volField<Type> );
 
-volField<Tensor> operator*
-(
-    volField<Vector>,
-    const volField<Vector>&
-);
+template<class Type>
+volField<Type> operator/ ( volField<Type>, double );
+
+template<class Type>
+volField<Type> operator/ ( double, volField<Type> );
+
+volField<Tensor> operator* ( volField<Vector>, const volField<Vector>& );
 
 
 // Class Definition
@@ -98,7 +68,7 @@ class volField
         const orthoSquareMesh& mesh_;
 
         //- Patch field list
-        Field<std::unique_ptr<PatchField<Type>>> boundary_;
+        std::vector<std::unique_ptr<PatchField<Type>>> boundary_;
 
         //- Old flow field (for pressure and time relaxation)
         std::unique_ptr<volField> old_;
@@ -123,6 +93,25 @@ public:
             const orthoSquareMesh& mesh,
             const Field<Type>& field
         );
+
+        //- Construct from specific pf
+        volField
+        (
+            const std::string& name,
+            const orthoSquareMesh& mesh,
+            const Field<Type>& field,
+            const std::string& pfName
+        );
+
+        //- Copy constructor
+        volField(const volField&);
+
+        //- Move constructor
+        volField(volField&&);
+
+
+    // Destructor
+    ~volField() = default;
 
 
     // Member Functions
@@ -173,9 +162,23 @@ public:
 
         const Type& operator[](const int& a) const;
 
+        //- Copy assignment operator
+        volField& operator=(const volField&);
+
+        //- Move assignment operator
+        volField& operator=(volField&&);
+
         volField& operator+=(const volField&);
 
+        volField& operator-=(const volField&);
+
+        volField& operator*=(const double&);
+
         volField& operator*=(const volField<double>&);
+
+        volField& operator/=(const double&);
+
+        volField& operator/=(const volField<double>&);
 
         volField operator-() const &;
 

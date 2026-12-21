@@ -11,13 +11,13 @@
 template<class Type>
 PatchField<Type>::PatchField
 (
-    const volField<Type>& vol,
+    const volField<Type>& vf,
     const Patch& patch,
     const Dictionary dict
 )
 :
     Field<Type>(patch.nFaces()),
-    vol_(vol),
+    psi_(vf),
     patch_(patch)
 {}
 
@@ -25,13 +25,13 @@ PatchField<Type>::PatchField
 template<class Type>
 PatchField<Type>::PatchField
 (
-    const PatchField& oldField,
-    const volField<Type>& internal
+    const PatchField& pf,
+    const volField<Type>& vf
 )
 :
-    Field<Type>(oldField.field()),
-    vol_(internal),
-    patch_(oldField.patch_)
+    Field<Type>(pf.field()),
+    psi_(vf),
+    patch_(pf.patch_)
 {}
 
 
@@ -46,7 +46,7 @@ Field<Type> PatchField<Type>::patchInternalField() const
     for 
     (int k=0; k<owner.size(); k++)
     {
-        field.set(k, vol_.get(owner[k]));
+        field.set(k, psi_.get(owner[k]));
     }
 
     return field;
@@ -66,7 +66,7 @@ Field<Type> PatchField<Type>::snGrad() const
         field.set
         (
             k, 
-            (this->get(k) - this->vol().get(faceCells[k])) * deltaCoeffs[k]
+            (this->get(k) - this->psi().get(faceCells[k])) * deltaCoeffs[k]
         );
     }
 

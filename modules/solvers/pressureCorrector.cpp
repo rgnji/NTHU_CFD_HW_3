@@ -16,10 +16,10 @@ void solvers::incompressible::pressureCorrector()
 
     const auto& UEqn(*UEqn_);
 
-    volField<double> rAU("rAU", mesh_, 1.0 / UEqn.A());
-    volField<Vector> HbyA("HbyA", mesh_, UEqn.H() * rAU);
+    volField<double> rAU = 1.0 / UEqn.A();
+    volField<Vector> HbyA = UEqn.H() * rAU;
 
-    surfaceField<double> phiHbyA(fvc::flux(HbyA));
+    surfaceField<double> phiHbyA = fvc::flux(HbyA);
 
     fvMatrix<double> pEqn
     (

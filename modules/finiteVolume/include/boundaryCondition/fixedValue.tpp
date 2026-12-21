@@ -1,3 +1,5 @@
+#pragma once
+
 #include "boundaryCondition/fixedValue.h"
 #include "utility/Dictionary.h"
 #include "utility/pTraits.h"
@@ -10,12 +12,12 @@
 template<class Type>
 fixedValue<Type>::fixedValue
 (
-    const volField<Type>& vol,
+    const volField<Type>& vf,
     const Patch& patch,
     const Dictionary dict
 )
 :
-    PatchField<Type>(vol, patch, dict)
+    PatchField<Type>(vf, patch, dict)
 {
     for (int k=0; k<this->size(); k++)
     {
@@ -27,11 +29,11 @@ fixedValue<Type>::fixedValue
 template<class Type>
 fixedValue<Type>::fixedValue
 (
-    const fixedValue& oldField,
-    const volField<Type>& internal
+    const fixedValue<Type>& pf,
+    const volField<Type>& vf
 )
 :
-    PatchField<Type>(oldField, internal)
+    PatchField<Type>(pf, vf)
 {}
 
 
@@ -40,10 +42,10 @@ fixedValue<Type>::fixedValue
 template<class Type>
 std::unique_ptr<PatchField<Type>> fixedValue<Type>::clone
 (
-    const volField<Type>& newField
+    const volField<Type>& vf
 ) const
 {
-    return std::make_unique<fixedValue>(*this, newField);
+    return std::make_unique<fixedValue<Type>>(*this, vf);
 }
 
 

@@ -33,7 +33,7 @@ fvMatrix<Type> laplacian
 
 
 template<class Type>
-fvMatrix<typename pTraits<Type>::product> laplacian
+fvMatrix<Type> laplacian
 (
     const volField<Type>&,
     const volField<Type>&

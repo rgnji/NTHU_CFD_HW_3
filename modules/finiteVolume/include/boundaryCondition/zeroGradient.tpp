@@ -1,3 +1,5 @@
+#pragma once
+
 #include "boundaryCondition/zeroGradient.h"
 #include "utility/pTraits.h"
 
@@ -7,18 +9,18 @@
 template<class Type>
 zeroGradient<Type>::zeroGradient
 (
-    const volField<Type>& vol,
+    const volField<Type>& vf,
     const Patch& patch,
     const Dictionary dict
 )
 :
-    PatchField<Type>(vol, patch, dict)
+    PatchField<Type>(vf, patch, dict)
 {
     auto faceCells = patch.faceCells();
 
     for (int k=0; k<this->size(); k++)
     {
-        this->set(k, vol.get(faceCells[k]));
+        this->set(k, vf.get(faceCells[k]));
     }
 }
 
@@ -26,11 +28,11 @@ zeroGradient<Type>::zeroGradient
 template<class Type>
 zeroGradient<Type>::zeroGradient
 (
-    const zeroGradient& oldField,
-    const volField<Type>& internal
+    const zeroGradient<Type>& pf,
+    const volField<Type>& vf
 )
 :
-    PatchField<Type>(oldField, internal)
+    PatchField<Type>(pf, vf)
 {}
 
 
@@ -39,10 +41,10 @@ zeroGradient<Type>::zeroGradient
 template<class Type>
 std::unique_ptr<PatchField<Type>> zeroGradient<Type>::clone
 (
-    const volField<Type>& newField
+    const volField<Type>& vf
 ) const
 {
-    return std::make_unique<zeroGradient>(*this, newField);
+    return std::make_unique<zeroGradient<Type>>(*this, vf);
 }
 
 
@@ -53,7 +55,7 @@ void zeroGradient<Type>::evaluate()
 
     for (int k=0; k<this->size(); k++)
     {
-        this->set(k, this->vol().get(faceCells[k]));
+        this->set(k, this->psi().get(faceCells[k]));
     }
 }
 

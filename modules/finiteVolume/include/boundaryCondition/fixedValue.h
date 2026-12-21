@@ -2,8 +2,6 @@
 #define fixedValue_H
 
 #include "field/PatchField.h"
-#include <string>
-#include <vector>
 
 
 class Dictionary;
@@ -23,40 +21,40 @@ public:
 
     // Constructor
 
-        // Construct from dictionary
+        //- Construct from dictionary
         fixedValue
         (
-            const volField<Type>& vol,
+            const volField<Type>& psi,
             const Patch& patch,
             const Dictionary dict
         );
 
-        // Copy constructor
+        //- Construct from new vf
         fixedValue
         (
-            const fixedValue& oldField,
-            const volField<Type>& internal
+            const fixedValue& pf,
+            const volField<Type>& vf
         );
 
 
     // Member Functions
 
-        // Copy the object
+        //- Copy object and re-bind psi_
         virtual std::unique_ptr<PatchField<Type>> clone
         (
-            const volField<Type>& newField
+            const volField<Type>& vf
         ) const override;
 
-        // alpha
+        //- alpha
         virtual Field<Type> valueInternalCoeffs() const override;
 
-        // beta
+        //- beta
         virtual Field<Type> valueBoundaryCoeffs() const override;
 
-        // gamma
+        //- gamma
         virtual Field<Type> gradientInternalCoeffs() const override;
 
-        // delta
+        //- delta
         virtual Field<Type> gradientBoundaryCoeffs() const override;
 };
 

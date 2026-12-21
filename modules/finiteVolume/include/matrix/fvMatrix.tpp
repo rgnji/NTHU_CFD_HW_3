@@ -7,6 +7,7 @@
 #include "utility/orthoSquareMesh.h"
 #include "utility/pTraits.h"
 #include "utility/Patch.h"
+#include "utility/VectorSpace.h"
 #include <algorithm>
 #include <cstdlib>
 #include <iostream>
@@ -213,10 +214,16 @@ void fvMatrix<Type>::relax()
 
 
 template<class Type>
-Field<double> fvMatrix<Type>::A() const
+volField<double> fvMatrix<Type>::A() const
 {
-    volField<double> res("A", psi_.mesh(), this->diag());
     const orthoSquareMesh& mesh = psi_.mesh();
+    volField<double> res
+    (
+        "A", 
+        mesh, 
+        this->diag(), 
+        "extrapolatedCalculated"
+    );  
 
     for (int p = 0; p < mesh.nPatches(); p++)
     {
@@ -225,22 +232,28 @@ Field<double> fvMatrix<Type>::A() const
         for (int f = 0; f < patch.nFaces(); f++)
         {
             int owner = patch.faceCells(f);
-            res[owner] += 
-                pTraits<Type>::average(internalCoeffs_[p][f]);
+            res[owner] += average(internalCoeffs_[p][f]);
         }
     }
 
     res /= mesh.V();
+    res.correctBoundaryConditions();
 
     return res;
 }
 
 
 template<class Type>
-Field<Type> fvMatrix<Type>::H() const
+volField<Type> fvMatrix<Type>::H() const
 {
-    Field<Type> res(source_);
     const orthoSquareMesh& mesh = psi_.mesh();
+    volField<Type> res
+    (
+        "H",
+        mesh,
+        source_,
+        "extrapolatedCalculated"
+    );
 
     for (int f = 0; f < mesh.nInternalFaces(); f++)
     {
@@ -263,6 +276,7 @@ Field<Type> fvMatrix<Type>::H() const
     }
 
     res /= mesh.V();
+    res.correctBoundaryConditions();
 
     return res;
 }

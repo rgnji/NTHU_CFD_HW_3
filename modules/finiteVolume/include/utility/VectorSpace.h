@@ -246,7 +246,6 @@ concept VectorSpace = requires
             return a.*components<T>::m[i];
         }
 
-
         template<VectorSpace T>
         constexpr double component(const T& a, int i)
         {
@@ -283,12 +282,29 @@ concept VectorSpace = requires
 
     // For double
     
-        constexpr double& magnitude(double& s)
+        constexpr double magnitude(const double& s)
         {
             return s;
         }
 
-        constexpr double magnitude(const double& s)
+
+// Average
+
+    // For Vector and Tensor
+
+        template<VectorSpace T>
+        constexpr double average(const T& a)
+        {
+            double r = 0;
+            for (auto p : components<T>::m)
+                r += a.*p;
+            r /= components<T>::m.size();
+            return r;
+        }
+
+    // For double
+
+        constexpr double average(const double& s)
         {
             return s;
         }

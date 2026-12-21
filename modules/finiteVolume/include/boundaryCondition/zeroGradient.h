@@ -13,46 +13,46 @@ public:
 
     // Constructor
 
-        // Construct from dictionary
+        //- Construct from dictionary
         zeroGradient
         (
-            const volField<Type>& vol,
+            const volField<Type>& vf,
             const Patch& patch,
             const Dictionary dict
         );
 
-        // Copy constructor
+        //- Construct from new vf
         zeroGradient
         (
-            const zeroGradient& oldField,
-            const volField<Type>& internal
+            const zeroGradient& pf,
+            const volField<Type>& vf
         );
 
 
     // Member Functions
 
-        // Copy the object
+        //- Copy object and re-bind psi_
         virtual std::unique_ptr<PatchField<Type>> clone
         (
-            const volField<Type>& newField
+            const volField<Type>& vf
         ) const override;
 
-        // Update boundary value
+        //- Update boundary value
         virtual void evaluate() override;
 
-        // Return boundary face normal gradient
+        //- Return boundary face normal gradient
         virtual Field<Type> snGrad() const override;
 
-        // alpha
+        //- alpha
         virtual Field<Type> valueInternalCoeffs() const override;
         
-        // beta
+        //- beta
         virtual Field<Type> valueBoundaryCoeffs() const override;
 
-        // gamma
+        //- gamma
         virtual Field<Type> gradientInternalCoeffs() const override;
 
-        // delta
+        //- delta
         virtual Field<Type> gradientBoundaryCoeffs() const override;
 };
 

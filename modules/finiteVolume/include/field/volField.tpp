@@ -32,12 +32,17 @@ volField<Type>::volField
     
     for (int k=0; k<patches.size(); k++)
     {
-        std::string name = patches[k].name();
+        const std::string& name = patches[k].name();
 
         boundary_.push_back
         (
             PatchField<Type>::New
-                (*this, patches[k], patchDict.subDict(name))
+                (
+                    patchDict.subDict(name),
+                    *this, 
+                    patches[k], 
+                    patchDict.subDict(name)
+                )
         );
     }
 }
@@ -55,6 +60,59 @@ volField<Type>::volField
     name_(name),
     mesh_(mesh)
 {}
+
+
+template<class Type>
+volField<Type>::volField
+(
+    const std::string& name,
+    const orthoSquareMesh& mesh,
+    const Field<Type>& field,
+    const std::string& pfName
+)
+:
+    Field<Type>(field),
+    name_(name),
+    mesh_(mesh)
+{
+    for (int p = 0; p < mesh.nPatches(); p++)
+    {
+        boundary_.push_back
+        (
+            PatchField<Type>::New
+            (
+                pfName, 
+                *this, 
+                mesh.patch(p), 
+                mesh.dict()
+            )
+        );
+    }
+}
+
+
+template<class Type>
+volField<Type>::volField(const volField<Type>& vf)
+:
+    Field<Type>(vf),
+    name_(vf.name_),
+    mesh_(vf.mesh_)
+{
+    for (const auto& pf : vf.boundary_)
+        boundary_.push_back(pf->clone(*this));
+}
+
+
+template<class Type>
+volField<Type>::volField(volField<Type>&& vf)
+:
+    Field<Type>(std::move(vf)),
+    name_(std::move(vf.name_)),
+    mesh_(vf.mesh_)
+{
+    for (const auto& pf : vf.boundary_)
+        boundary_.push_back(pf->clone(*this));
+}
 
 
 // * * * * * * * * * * * * * * Public Member Functions * * * * * * * * * * * //
@@ -145,17 +203,66 @@ const Type& volField<Type>::operator[](const int& a) const
 
 
 template<class Type>
-volField<Type>& volField<Type>::operator+=(const volField<Type>& field)
+volField<Type>& volField<Type>::operator=(const volField<Type>& vf)
 {
-    Field<Type>::operator+=(field);
+    if (this == &vf) return *this;
+    Field<Type>::operator=(vf);
     return *this;
 }
 
 
 template<class Type>
-volField<Type>& volField<Type>::operator*=(const volField<double>& s)
+volField<Type>& volField<Type>::operator=(volField<Type>&& vf)
+{
+    Field<Type>::operator=(std::move(vf));
+    return *this;
+}
+
+
+template<class Type>
+volField<Type>& volField<Type>::operator+=(const volField<Type>& vf)
+{
+    Field<Type>::operator+=(vf);
+    return *this;
+}
+
+
+template<class Type>
+volField<Type>& volField<Type>::operator-=(const volField<Type>& vf)
+{
+    Field<Type>::operator-=(vf);
+    return *this;
+}
+
+
+template<class Type>
+volField<Type>& volField<Type>::operator*=(const double& s)
 {
     Field<Type>::operator*=(s);
+    return *this;
+}
+
+
+template<class Type>
+volField<Type>& volField<Type>::operator*=(const volField<double>& vf)
+{
+    Field<Type>::operator*=(vf);
+    return *this;
+}
+
+
+template<class Type>
+volField<Type>& volField<Type>::operator/=(const double& s)
+{
+    Field<Type>::operator/=(s);
+    return *this;
+}
+
+
+template<class Type>
+volField<Type>& volField<Type>::operator/=(const volField<double>& vf)
+{
+    Field<Type>::operator/=(vf);
     return *this;
 }
 
@@ -174,14 +281,10 @@ volField<Type> volField<Type>::operator-() &&
 }
 
 
-// * * * * * * * * * * * * * *  Friend operators * * * * * * * * * * * * * * //
+// * * * * * * * * * * * * * * *  Free operators * * * * * * * * * * * * * * //
 
 template<class Type>
-volField<Type> operator+
-(
-    volField<Type> A,
-    const volField<Type>& B
-)
+volField<Type> operator+ ( volField<Type> A, const volField<Type>& B )
 {
     A += B;
     return A;
@@ -189,11 +292,7 @@ volField<Type> operator+
 
 
 template<class Type>
-volField<Type> operator+
-(
-    const volField<Type>& A,
-    volField<Type>&& B
-)
+volField<Type> operator+ ( const volField<Type>& A, volField<Type>&& B )
 {
     B += A;
     return std::move(B);
@@ -201,11 +300,7 @@ volField<Type> operator+
 
 
 template<class Type>
-volField<Type> operator-
-(
-    volField<Type> A,
-    const volField<Type>& B
-)
+volField<Type> operator- ( volField<Type> A, const volField<Type>& B )
 {
     A -= B;
     return A;
@@ -213,11 +308,7 @@ volField<Type> operator-
 
 
 template<class Type>
-volField<Type> operator-
-(
-    const volField<Type>& A,
-    volField<Type>&& B
-)
+volField<Type> operator- ( const volField<Type>& A, volField<Type>&& B )
 {
     -B += A;
     return std::move(B);
@@ -225,11 +316,7 @@ volField<Type> operator-
 
 
 template<class Type>
-volField<Type> operator*
-(
-    volField<Type> A,
-    double s
-)
+volField<Type> operator* ( volField<Type> A, double s )
 {
     A *= s;
     return A;
@@ -237,11 +324,7 @@ volField<Type> operator*
 
 
 template<class Type>
-volField<Type> operator*
-(
-    double s,
-    volField<Type> A
-)
+volField<Type> operator* ( double s, volField<Type> A )
 {
     A *= s;
     return A;
@@ -249,11 +332,7 @@ volField<Type> operator*
 
 
 template<class Type>
-volField<Type> operator*
-(
-    volField<Type> A,
-    const volField<double>& s
-)
+volField<Type> operator* ( volField<Type> A, const volField<double>& s )
 {
     std::transform
     (
@@ -271,11 +350,7 @@ volField<Type> operator*
 
 
 template<class Type>
-volField<Type> operator*
-(
-    const volField<double>& s,
-    volField<Type> A
-)
+volField<Type> operator* ( const volField<double>& s, volField<Type> A )
 {
     std::transform
     (
@@ -289,6 +364,30 @@ volField<Type> operator*
         }
     );
     return A;
+}
+
+
+template<class Type>
+volField<Type> operator/ ( volField<Type> A, double s )
+{
+    A /= s;
+    return A;
+}
+
+
+template<class Type>
+volField<Type> operator/ ( double s, volField<Type> A )
+{
+    std::transform
+    (
+        A.field().begin(),
+        A.field().end(),
+        A.fieldList().begin(),
+        [s](Type a)
+        {
+            return s / a;
+        }
+    );
 }
 
 

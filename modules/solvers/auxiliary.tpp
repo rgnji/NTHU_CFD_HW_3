@@ -43,7 +43,7 @@ fvMatrix<Type> fvm::laplacian
 
 
 template<class Type>
-fvMatrix<typename pTraits<Type>::product> fvm::laplacian
+fvMatrix<Type> fvm::laplacian
 (
     const volField<Type>& phi, 
     const volField<Type>& psi

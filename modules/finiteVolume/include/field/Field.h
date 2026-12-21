@@ -121,6 +121,8 @@ public:
 
         Field& operator*=(const Field<double>&);
 
+        Field& operator/=(const double s);
+
         Field& operator/=(const Field<double>&);
 
         //- For lvalue
