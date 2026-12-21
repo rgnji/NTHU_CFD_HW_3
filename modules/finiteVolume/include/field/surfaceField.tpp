@@ -69,6 +69,22 @@ const Type& surfaceField<Type>::operator[](const int& a) const
 
 
 template<class Type>
+surfaceField<Type>& surfaceField<Type>::operator=(const surfaceField& sf)
+{
+    if (this == &sf) return *this;
+    Field<Type>::operator=(sf);
+    return *this;
+}
+
+template<class Type>
+surfaceField<Type>& surfaceField<Type>::operator=(surfaceField&& sf) noexcept
+{
+    Field<Type>::operator=(std::move(sf));
+    return *this;
+}
+
+
+template<class Type>
 surfaceField<Type>& surfaceField<Type>::operator+=(const surfaceField<Type>& A)
 {
     std::transform
@@ -167,6 +183,7 @@ surfaceField<Type> operator-
     surfaceField<Type>&& B
 )
 {
-    -B += A;
+    B.negate();
+    B += A;
     return std::move(B);
 }

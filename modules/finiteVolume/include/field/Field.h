@@ -29,6 +29,7 @@ template<class Type>
 Field<Type> operator*(const double&, Field<Type>);
 
 template<class Type>
+requires (!std::is_same_v<Type, double>)
 Field<Type> operator*(Field<Type>, const Field<double>&);
 
 template<class Type>
@@ -40,7 +41,11 @@ Field<Type> operator/(Field<Type>, const double&);
 template<class Type>
 Field<Type> operator/(const double&, Field<Type>);
 
-Field<Tensor> operator*(const Field<Vector>&, const Field<Vector>&);
+inline Field<Tensor> operator*
+(
+    const Field<Vector>&, 
+    const Field<Vector>&
+);
 
 
 // Class Definition
@@ -101,7 +106,7 @@ public:
         void push_back(Type value);
 
         //- Return n-th component
-        Field component(int n);
+        Field<double> component(int n) const;
 
         //- Multiply elements with -1
         void negate();

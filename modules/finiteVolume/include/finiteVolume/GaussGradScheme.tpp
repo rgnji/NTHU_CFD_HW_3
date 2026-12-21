@@ -37,8 +37,10 @@ volField<typename pTraits<Type>::ascend> GaussGradScheme<Type>::gradf
 {
     volField<typename pTraits<Type>::ascend> volGrad
     (
+        "gradf",
         mesh_, 
-        pTraits<typename pTraits<Type>::ascend>::zero
+        Field<typename pTraits<Type>::ascend>(),
+        "extrapolatedCalculated"
     );
 
     for (int f = 0; f < mesh_.nInternalFaces(); f++)
@@ -46,7 +48,7 @@ volField<typename pTraits<Type>::ascend> GaussGradScheme<Type>::gradf
         int owner = mesh_.owner(f);
         int nbr = mesh_.neighbor(f);
 
-        typename pTraits<Type>::ascend flux = ssf[f] * mesh_.Sf(f);
+        typename pTraits<Type>::ascend flux = mesh_.Sf(f) * ssf[f];
 
         volGrad[owner] += flux;
         volGrad[nbr] += - flux;
@@ -69,6 +71,8 @@ volField<typename pTraits<Type>::ascend> GaussGradScheme<Type>::gradf
     {
         volGrad[c] /= mesh_.V(c);
     }
+
+    volGrad.correctBoundaryConditions();
 
     return volGrad;
 }

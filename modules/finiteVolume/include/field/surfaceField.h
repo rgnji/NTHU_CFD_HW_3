@@ -75,6 +75,12 @@ public:
             const Field<Type>& field
         );
 
+        //- Copy constructor
+        surfaceField(const surfaceField&) = default;
+
+        //- Move constructor
+        surfaceField(surfaceField&&) noexcept = default;
+
 
     // Member Functions
 
@@ -90,6 +96,10 @@ public:
         Type& operator[](const int& a);
 
         const Type& operator[](const int& a) const;
+
+        surfaceField& operator=(const surfaceField& sf);
+
+        surfaceField& operator=(surfaceField&& sf) noexcept;
 
         surfaceField& operator+=(const surfaceField&);
 

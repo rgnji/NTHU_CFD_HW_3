@@ -10,9 +10,11 @@
         "size": [0.025, 0.025]
     },
 
+    "deltaT": 1,
+
     "convectionScheme": "QUICK",
 
-    "PecletNumber": 1.0,
+    "viscosity": 1.0,
 
     "relax": 
     {
@@ -22,7 +24,7 @@
 
     "0":
     {
-        "T":
+        "U":
         {
             "initialValue": 0.0,
             "patches":
@@ -30,11 +32,12 @@
                 "left":
                 {
                     "type": "fixedValue",
-                    "value": 1
+                    "value": 0
                 },
                 "right":
                 {
-                    "type": "zeroGradient"
+                    "type": "fixedValue",
+                    "value": 0
                 },
                 "bottom":
                 {
@@ -43,7 +46,8 @@
                 },
                 "top":
                 {
-                    "type": "zeroGradient"
+                    "type": "fixedValue",
+                    "value": 1
                 }
             }
         }

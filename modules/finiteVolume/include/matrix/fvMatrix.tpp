@@ -78,17 +78,17 @@ void fvMatrix<Type>::correctCmpt(int n)
             int owner = patch.faceCells(f);
 
             this->diagList()[owner] += 
-                pTraits<Type>::component(internalCoeffs_[p][f], n);
+                component(internalCoeffs_[p][f], n);
         }
     }
 }
 
 
 template<class Type>
-Field<Type> fvMatrix<Type>::sourceCmpt(int n) const
+Field<double> fvMatrix<Type>::sourceCmpt(int n) const
 {
     const orthoSquareMesh& mesh = psi_.mesh();
-    Field<Type> nCmpt(source_.size());
+    Field<double> nCmpt(source_.component(n));
 
     for (int p = 0; p < mesh.nPatches(); p++)
     {
@@ -98,9 +98,7 @@ Field<Type> fvMatrix<Type>::sourceCmpt(int n) const
         {
             int owner = patch.faceCells(f);
 
-            nCmpt[owner] = 
-                source_[owner]
-              + pTraits<Type>::component(boundaryCoeffs_[p][f], n);
+            nCmpt[owner] += component(boundaryCoeffs_[p][f], n);
         }
     }
 
@@ -127,8 +125,8 @@ linearSolver::SolverPerformance fvMatrix<Type>::solve()
 
     const std::unique_ptr<linearSolver> solver = linearSolver::New
     (
-        dict.template get<std::string>("linearSolver"), 
-        dict
+        dict.subDict("linearSolver").get<std::string>("solver"),
+        dict.subDict("linearSolver").subDict("convergence")
     );
 
     saveDiag();
@@ -136,22 +134,32 @@ linearSolver::SolverPerformance fvMatrix<Type>::solve()
     for (int i = 0; i < pTraits<Type>::nComponents; i++)
     {
         correctCmpt(i);
+        std::vector<double> x(psi_.component(i).field());
+        std::vector<double> b(sourceCmpt(i).field());
 
         linearSolver::SolverPerformance tmp = solver->solve
         (
-            this->diag(), 
-            psi_.component(i), 
-            sourceCmpt(i)
+            *this, 
+            x, 
+            b
         );
+        
+        for (int c = 0; c < psi_.size(); c++)
+        {
+            component(psi_[c], i) = x[c];
+        }
 
         std::cout << "Solving for "
-                  << psi_.name() + pTraits<Type>::compStr(i)
+                  << psi_.name() + pTraits<Type>::componentNames[i]
                   << "Initial Residual = " << tmp.initialResidual
                   << "Iteration = " << tmp.nIterations
                   << "\n";
 
         list.push_back(tmp);
     }
+
+    this->diagList() = copyDiag_;
+    psi_.correctBoundaryConditions();
 
     result = list[0];
     for (int i = 1; i < pTraits<Type>::nComponents; i++)
@@ -399,6 +407,6 @@ fvMatrix<Type> operator-(fvMatrix<Type> A, const fvMatrix<Type>& B)
 template<class Type>
 fvMatrix<Type> operator==(fvMatrix<Type> A, const volField<Type>& B)
 {
-    A.source_ += (B * B.mesh().V());
+    A.sourceList() += (B * B.mesh().V());
     return A;
 }

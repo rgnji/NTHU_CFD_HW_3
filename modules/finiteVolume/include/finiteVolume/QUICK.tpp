@@ -24,7 +24,7 @@ interpolationScheme::QUICK<Type>::QUICK
 
 
 template<class Type>
-surfaceField<double> interpolationScheme::QUICK<Type>::calcWeights()
+surfaceField<double> interpolationScheme::QUICK<Type>::calcWeights() const
 {
     surfaceField<double> res(this->mesh());
     for (int f = 0; f < this->mesh_.nFaces(); f++)
@@ -63,8 +63,8 @@ Field<Type> interpolationScheme::QUICK<Type>::correction
         }
 
         Vector dCD = mesh.C(D) - mesh.C(C);
-        double phiU = psi[D] - 2 * (dCD & volGrad[C]);
-        double corr = 
+        Type phiU = psi[D] - 2 * (dCD & volGrad[C]);
+        Type corr = 
             phi_[f] 
           * (-2.0/8.0 * psi[C] + 3.0/8.0 * psi[D] - 1.0/8.0 * phiU);
 

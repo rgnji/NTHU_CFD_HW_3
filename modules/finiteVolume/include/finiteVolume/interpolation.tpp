@@ -5,6 +5,8 @@
 #include "field/PatchField.h"
 #include "field/volField.h"
 #include "utility/Patch.h"
+#include "utility/VectorSpace.h"
+#include "utility/pTraits.h"
 
 
 template<class Type>
@@ -42,9 +44,13 @@ const
         {
             int owner = patch.faceCells(f);
 
-            flux[start + f] += 
-                psi[owner] * pf.valueInternalCoeffs()[f]
-              + pf.valueBoundaryCoeffs()[f];
+            for (int n = 0; n < pTraits<Type>::nComponents; n++)
+            {
+                component(flux[start + f], n) += 
+                    component(psi[owner], n)
+                  * component(pf.valueInternalCoeffs()[f], n)
+                  + component(pf.valueBoundaryCoeffs()[f], n);
+            }
         }
     }
 

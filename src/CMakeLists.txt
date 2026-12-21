@@ -1,6 +1,8 @@
-add_executable(NTHU_CFD_HW2 run.cpp)
+add_executable(NTHU_CFD_HW3 run.cpp)
 
-target_link_libraries(NTHU_CFD_HW2 PRIVATE
+target_compile_definitions(<exe> PRIVATE PROJECT_DIR="...")
+
+target_link_libraries(NTHU_CFD_HW3 PRIVATE
     finiteVolume
     solvers
 )

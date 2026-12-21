@@ -17,7 +17,7 @@ class gaussConvectionScheme
         const orthoSquareMesh& mesh_;
 
         //- Interpolation scheme
-        const interpolation<Type> scheme_;
+        const std::unique_ptr<interpolation<Type>> scheme_;
 
         //- Face flux
         const surfaceField<double>& phi_;
@@ -42,9 +42,6 @@ public:
         (
             const volField<Type>& psi
         );
-
-        //- Explicit divergence
-        volField<Type> fvcDiv();
 };
 
 

@@ -25,7 +25,7 @@ protected:
     // Protected Member Functions
 
         //- Calculate weights
-        virtual surfaceField<double> calcWeights() override;
+        virtual surfaceField<double> calcWeights() const override;
 
 
 public:

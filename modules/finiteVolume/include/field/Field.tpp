@@ -1,7 +1,7 @@
 #pragma once
 
 #include "field/Field.h"
-#include "utility/pTraits.h"
+#include "utility/VectorSpace.h"
 #include <algorithm>
 #include <functional>
 #include <iterator>
@@ -65,12 +65,12 @@ void Field<Type>::push_back(Type value)
 
 
 template<class Type>
-Field<Type> Field<Type>::component(int n)
+Field<double> Field<Type>::component(int n) const
 {
-    Field<Type> result;
+    Field<double> result;
     for (int i = 0; i < N_; i++)
     {
-        result.push_back(pTraits<Type>::component(field_[i], n));
+        result.push_back(::component(field_[i], n));
     }
     return result;
 }
@@ -143,13 +143,13 @@ Field<Type>& Field<Type>::operator*=(const double s)
 
 
 template<class Type>
-Field<Type>& Field<Type>::operator*=(const Field<double>& s)
+Field<Type>& Field<Type>::operator*=(const Field<double>& field)
 {
     std::transform
     (
         field_.begin(),
         field_.end(),
-        s.field_.begin(),
+        field.field().begin(),
         field_.begin(),
         [](Type x, double y)
         {
@@ -176,7 +176,7 @@ Field<Type>& Field<Type>::operator/=(const Field<double>& field)
     (
         field_.begin(),
         field_.end(),
-        field.field_.begin(),
+        field.field().begin(),
         field_.begin(),
         [](Type a, double b)
         {
@@ -367,9 +367,10 @@ Field<Type> operator/(const double& s, Field<Type> field)
 }
 
 
-Field<Tensor> operator*(const Field<Vector>& A, const Field<Vector>& B)
+inline Field<Tensor> operator*(const Field<Vector>& A, const Field<Vector>& B)
 {
     Field<Tensor> C;
+    C.fieldList().reserve(A.size());
 
     std::transform
     (

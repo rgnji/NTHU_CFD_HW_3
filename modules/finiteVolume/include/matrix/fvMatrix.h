@@ -62,7 +62,7 @@ class fvMatrix
         void correctCmpt(int n);
 
         //- Return the n-th component of the source
-        Field<Type> sourceCmpt(int n) const;
+        Field<double> sourceCmpt(int n) const;
 
 
 public:

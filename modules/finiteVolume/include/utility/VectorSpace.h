@@ -5,6 +5,7 @@
 #include <cmath>
 #include <concepts>
 #include <array>
+#include <cstdlib>
 
 
 // Member pointers for Vector and Tensor
@@ -55,24 +56,6 @@ concept VectorSpace = requires
             return a;
         }
 
-
-        template<VectorSpace T>
-        constexpr T& operator+=(T& a, double s)
-        {
-            for (auto p : components<T>::m)
-                a.*p += s;
-            return a;
-        }
-
-
-        template<VectorSpace T>
-        constexpr T& operator+=(double s, T& a)
-        {
-            for (auto p : components<T>::m)
-                a.*p += s;
-            return a;
-        }
-
     // Subtraction
 
         template<VectorSpace T>
@@ -80,22 +63,6 @@ concept VectorSpace = requires
         {
             for (auto p : components<T>::m)
                 a.*p -= b.*p;
-            return a;
-        }
-
-        template<VectorSpace T>
-        constexpr T& operator-=(T& a, double s)
-        {
-            for (auto p : components<T>::m)
-                a.*p -= s;
-            return a;
-        }
-
-        template<VectorSpace T>
-        constexpr T& operator-=(double s, T& a)
-        {
-            for (auto p : components<T>::m)
-                a.*p -= s;
             return a;
         }
 
@@ -131,34 +98,12 @@ concept VectorSpace = requires
             return a;
         }
 
-
-        template<VectorSpace T>
-        constexpr T operator+(T a, double s)
-        {
-            a += s;
-            return a;
-        }
-
-        template<VectorSpace T>
-        constexpr T operator+(double s, T a)
-        {
-            a += s;
-            return a;
-        }
-
     // Subtraction
 
         template<VectorSpace T>
         constexpr T operator-(T a, const T& b)
         {
             a -= b;
-            return a;
-        }
-
-        template<VectorSpace T>
-        constexpr T operator-(T a, double s)
-        {
-            a -= s;
             return a;
         }
 
@@ -228,10 +173,23 @@ concept VectorSpace = requires
         constexpr auto V = components<Vector>::m;
         constexpr auto T = components<Tensor>::m;
         constexpr int n = 2;
-        Vector r;
+        Vector r{0.0, 0.0};
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++)
                 r.*V[i] += t.*T[i*n + j] * v.*V[j];
+        return r;
+    }
+
+    //- (v·T)_j = Σ_i v_i T_ij
+    constexpr Vector operator&(const Vector& v, const Tensor& t)
+    {
+        constexpr auto V = components<Vector>::m;
+        constexpr auto T = components<Tensor>::m;
+        constexpr int n = 2;
+        Vector r{0.0, 0.0};
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+                r.*V[j] += v.*V[i] * t.*T[i*n + j];
         return r;
     }
 
@@ -284,7 +242,7 @@ concept VectorSpace = requires
     
         constexpr double magnitude(const double& s)
         {
-            return s;
+            return std::abs(s);
         }
 
 

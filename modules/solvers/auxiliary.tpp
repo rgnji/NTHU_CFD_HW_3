@@ -51,11 +51,14 @@ fvMatrix<Type> fvm::laplacian
 {
     const orthoSquareMesh& mesh = psi.mesh();
 
+    surfaceField<double> gammaMagSf 
+        = fvc::interpolate(phi) * mesh.magSf();
+
     return gaussLaplacianScheme<Type>
     (
         mesh,
-        surfaceField<Type>(mesh, pTraits<Type>::zero)
-    ).fvmLaplacian(phi * psi);
+        gammaMagSf
+    ).fvmLaplacian(psi);
 }
 
 
@@ -71,12 +74,41 @@ fvMatrix<Type> fvm::ddt
 }
 
 
-template<class Type>
-volField<Type> fvc::div(const surfaceField<Type>& phi)
+volField<double> fvc::div(const surfaceField<double>& phi)
 {
     const orthoSquareMesh& mesh = phi.mesh();
+    volField<double> res
+    (
+        "",
+        mesh,
+        Field<double>(mesh.nCells())
+    );
 
-    return gaussConvectionScheme<Type>(mesh, phi).fvcDiv();
+    for (int f = 0; f < mesh.nInternalFaces(); f++)
+    {
+        int owner = mesh.owner(f);
+        int nbr = mesh.neighbor(f);
+
+        res[owner] += phi[f];
+        res[nbr] -= phi[f];
+    }
+
+    for (int p = 0; p < mesh.nPatches(); p++)
+    {
+        const Patch& patch = mesh.patch(p);
+        const int start = patch.startFace();
+
+        for (int f = 0; f < patch.nFaces(); f++)
+        {
+            int owner = patch.faceCells(f);
+
+            res[owner] += phi[start + f];
+        }
+    }
+    
+    res /= mesh.V();
+
+    return res;
 }
 
 

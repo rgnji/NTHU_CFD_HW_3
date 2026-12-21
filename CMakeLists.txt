@@ -9,6 +9,10 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 
+add_compile_definitions(NTHU_CFD_HW3 PRIVATE
+    PROJECT_DIR="${CMAKE_SOURCE_DIR}"
+)
+
 add_library(nlohmann INTERFACE)
 target_include_directories(nlohmann SYSTEM INTERFACE
     ${PROJECT_SOURCE_DIR}/third_party
@@ -19,6 +23,3 @@ add_subdirectory(modules/solvers)
 
 add_subdirectory(src)
 
-add_compile_definitions(NTHU_CFD_HW3 PRIVATE
-    PROJECT_DIR="${CMAKE_SOURCE_DIR}"
-)

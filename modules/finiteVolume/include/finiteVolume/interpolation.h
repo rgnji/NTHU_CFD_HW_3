@@ -29,7 +29,7 @@ protected:
     // Protected Member Functions
 
         //- Calculate weights
-        virtual surfaceField<double> calcWeights() = 0;
+        virtual surfaceField<double> calcWeights() const = 0;
 
 
 public:
@@ -53,7 +53,7 @@ public:
         interpolation, 
         (
             const orthoSquareMesh& mesh,
-            const surfaceField<Type>& faceFlux,
+            const surfaceField<double>& faceFlux,
             const Dictionary& dict
         ), 
         (
@@ -73,7 +73,7 @@ public:
         }
 
         //- Calculate weights
-        const surfaceField<double>& weights() const
+        surfaceField<double> weights() const
         {
             return calcWeights();
         }
@@ -85,7 +85,10 @@ public:
         }
 
         //- Calculate deferred correction
-        virtual Field<Type> correction(const volField<Type>& psi) const {return;}
+        virtual Field<Type> correction(const volField<Type>& psi) const 
+        {
+            return Field<Type>();
+        }
 
         //- Calculate face flux
         surfaceField<Type> interpolate

@@ -31,7 +31,7 @@ fvMatrix<Type> gaussConvectionScheme<Type>::fvmDiv
 )
 {
     fvMatrix<Type> matrix(psi);
-    const surfaceField<Type>& weights = scheme_.weights();
+    const surfaceField<Type>& weights = scheme_->weights();
 
     for (int f = 0; f < mesh_.nInternalFaces(); f++)
     {
@@ -46,8 +46,8 @@ fvMatrix<Type> gaussConvectionScheme<Type>::fvmDiv
         matrix.lowerList()[f] -= flux * weight;
     }
 
-    if (scheme_.corrected())
-        matrix == scheme_.correction(psi);
+    if (scheme_->corrected())
+        matrix.sourceList() -= scheme_->correction(psi);
 
     for (int p = 0; p < mesh_.nPatches(); p++)
     {
@@ -61,29 +61,9 @@ fvMatrix<Type> gaussConvectionScheme<Type>::fvmDiv
         {
             double flux = phi_[start + f];
             matrix.internalCoeffsList()[p][f] += valueInternalCoeffs[f] * flux;
-            matrix.boundaryCoeffsList()[p][f] += valueBoundaryCoeffs[f] * flux;
+            matrix.boundaryCoeffsList()[p][f] -= valueBoundaryCoeffs[f] * flux;
         }
     }
 
     return matrix;
-}
-
-
-template<class Type>
-volField<Type> gaussConvectionScheme<Type>::fvcDiv()
-{
-    const orthoSquareMesh& mesh = phi_.mesh();
-    Field<Type> res(mesh.nCells());
-
-    for (int f = 0; f < mesh.nInternalFaces(); f++)
-    {
-        int owner = mesh.owner(f);
-        int nbr = mesh.neighbor(f);
-
-        res[owner] += phi_[f];
-        res[nbr] -= phi_[f];
-    }
-    res /= mesh.V();
-
-    return res;
 }

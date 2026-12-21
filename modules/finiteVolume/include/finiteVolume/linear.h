@@ -18,7 +18,7 @@ protected:
     // Protected Member Functions
 
         //- Calculate weights
-        virtual surfaceField<double> calcWeights() override;
+        virtual surfaceField<double> calcWeights() const override;
 
 
 public:
@@ -29,7 +29,7 @@ public:
         linear
         (
             const orthoSquareMesh& mesh,
-            const surfaceField<Type>& phi,
+            const surfaceField<double>& phi,
             const Dictionary& dict
         );
 

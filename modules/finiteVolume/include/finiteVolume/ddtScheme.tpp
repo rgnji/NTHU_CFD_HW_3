@@ -13,12 +13,15 @@ ddtScheme<Type>::ddtScheme(const orthoSquareMesh& mesh)
 template<class Type>
 fvMatrix<Type> ddtScheme<Type>::fvmDdt(const volField<Type> &psi)
 {
-    fvMatrix<Type> matrix(psi.prevIter());
+    fvMatrix<Type> matrix(psi);
+    const auto& prevIter(psi.prevIter());
 
-    for (int cell = 0; cell < psi.mesh().nCells(); cell++)
+    for (int cell = 0; cell < mesh_.nCells(); cell++)
     {
-        matrix.diagList()[cell] = 1.0 / mesh_.deltaT() * mesh_.V(cell);
-        matrix.sourceList()[cell] = psi[cell] / mesh_.deltaT() * mesh_.V(cell);
+        matrix.diagList()[cell] = 
+            1.0 / mesh_.deltaT() * mesh_.V(cell);
+        matrix.sourceList()[cell] = 
+            prevIter[cell] / mesh_.deltaT() * mesh_.V(cell);
     }
 
     return matrix;

@@ -9,7 +9,7 @@ template<class Type>
 interpolationScheme::linear<Type>::linear
 (
     const orthoSquareMesh& mesh,
-    const surfaceField<Type>& phi,
+    const surfaceField<double>& phi,
     const Dictionary& dict
 )
 :
@@ -28,7 +28,7 @@ interpolationScheme::linear<Type>::linear
 
 
 template<class Type>
-surfaceField<double> interpolationScheme::linear<Type>::calcWeights()
+surfaceField<double> interpolationScheme::linear<Type>::calcWeights() const
 {
     surfaceField<double> res(this->mesh());
     for (int f = 0; f < this->mesh_.nInternalFaces(); f++)

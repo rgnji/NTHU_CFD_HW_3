@@ -17,7 +17,7 @@ interpolationScheme::upwind<Type>::upwind
 
 
 template<class Type>
-surfaceField<double> interpolationScheme::upwind<Type>::calcWeights()
+surfaceField<double> interpolationScheme::upwind<Type>::calcWeights() const
 {
     surfaceField<double> res(this->mesh());
     for (int f = 0; f < this->mesh_.nFaces(); f++)

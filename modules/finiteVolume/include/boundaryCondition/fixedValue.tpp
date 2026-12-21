@@ -67,7 +67,7 @@ template<class Type>
 Field<Type> fixedValue<Type>::gradientInternalCoeffs() const
 {
     Field<Type> field(this->size());
-    auto& deltaCoeffs = this->patch().deltaCoeffs();
+    const auto& deltaCoeffs = this->patch().deltaCoeffs();
 
     for (int k=0; k<this->size(); k++)
     {
@@ -82,7 +82,7 @@ template<class Type>
 Field<Type> fixedValue<Type>::gradientBoundaryCoeffs() const
 {
     Field<Type> field(this->size());
-    auto& deltaCoeffs = this->patch().deltaCoeffs();
+    const auto& deltaCoeffs = this->patch().deltaCoeffs();
 
     for (int k=0; k<this->size(); k++)
     {

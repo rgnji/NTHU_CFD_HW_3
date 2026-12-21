@@ -30,7 +30,7 @@ fvMatrix<Type> gaussLaplacianScheme<Type>::fvmLaplacian
         int owner = mesh_.owner(f);
         int nbr = mesh_.neighbor(f);
 
-        Type flux = phi_[f] * mesh_.deltaCoeffs(f);
+        double flux = phi_[f] * mesh_.deltaCoeffs(f);
 
         matrix.diagList()[owner] -= flux;
         matrix.upperList()[f] += flux;

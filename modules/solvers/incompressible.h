@@ -39,7 +39,7 @@ class incompressible
             volField<double> p_;
 
             //- Mass flux
-            std::unique_ptr<surfaceField<double>> phi_;
+            surfaceField<double> phi_;
 
         // Equation matrix
 

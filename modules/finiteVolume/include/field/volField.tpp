@@ -147,21 +147,25 @@ void volField<Type>::relax()
     const Dictionary& dict = mesh_.dict();
     double alpha = dict.subDict("relax").get<double>(name_);
 
-    *this = alpha * (*this) + (1 - alpha) * old_;
+    *this = alpha * (*this) + (1 - alpha) * (*old_);
+    this->correctBoundaryConditions();
 }
 
 
 template<class Type>
 void volField<Type>::write(std::string path, bool includeBoundary) const
 {
-    static_assert(std::is_same_v<Type, double>, 
-        "write(path, includeBoundary) is only for scalar field.");
+    static_assert
+    (
+        std::is_same_v<Type, double>, 
+        "write(path, includeBoundary) is only for scalar field."
+    );
 
     std::ofstream file(path);
     file << "x,y," << name_ << "\n";
 
     const auto& C = mesh_.C();
-    for (int k=0; k<C.size(); k++)
+    for (int k = 0; k < C.size(); k++)
     {
         file << std::format("{:.8e},{:.8e},{:.8e}\n", C[k].x, C[k].y, this->get(k));
     }
@@ -169,16 +173,16 @@ void volField<Type>::write(std::string path, bool includeBoundary) const
     if (includeBoundary)
     {
         const auto& Cf = mesh_.Cf();
-        for (int p=0; p<boundary_.size(); p++)
+        for (int p = 0; p < boundary_.size(); p++)
         {
             const Patch& patch = boundary_[p]->patch();
-            for (int k=0; k<patch.nFaces(); k++)
+            for (int k = 0; k < patch.nFaces(); k++)
             {
                 const int& f = patch.startFace() + k;
                 file << std::format
                 (
                     "{:.8e},{:.8e},{:.8e}\n", 
-                    Cf[f].x, Cf[f].y, boundary_[p]->get(f)
+                    Cf[f].x, Cf[f].y, boundary_[p]->get(k)
                 );
             }
         }
@@ -270,14 +274,17 @@ volField<Type>& volField<Type>::operator/=(const volField<double>& vf)
 template<class Type>
 volField<Type> volField<Type>::operator-() const &
 {
-    return Field<Type>::operator-();
+    volField<Type> res(*this);
+    res.negate();
+    return res;
 }
 
 
 template<class Type>
 volField<Type> volField<Type>::operator-() &&
 {
-    return Field<Type>::operator-();
+    this->negate();
+    return std::move(*this);
 }
 
 
@@ -310,7 +317,8 @@ volField<Type> operator- ( volField<Type> A, const volField<Type>& B )
 template<class Type>
 volField<Type> operator- ( const volField<Type>& A, volField<Type>&& B )
 {
-    -B += A;
+    B.negate();
+    B += A;
     return std::move(B);
 }
 
@@ -388,16 +396,18 @@ volField<Type> operator/ ( double s, volField<Type> A )
             return s / a;
         }
     );
+    return A;
 }
 
 
-volField<Tensor> operator*
+inline volField<Tensor> operator*
 (
     const volField<Vector>& A, 
     const volField<Vector>& B
 )
 {
     volField<Tensor> C("", A.mesh(), Field<Tensor>());
+    C.fieldList().reserve(A.size());
 
     std::transform
     (

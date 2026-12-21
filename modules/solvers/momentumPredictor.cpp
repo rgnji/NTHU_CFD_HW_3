@@ -9,7 +9,7 @@ void solvers::incompressible::momentumPredictor()
     using namespace fv;
 
     auto& U(U_);
-    auto& phi(*phi_);
+    auto& phi(phi_);
 
     const surfaceField<double> phiU
     (

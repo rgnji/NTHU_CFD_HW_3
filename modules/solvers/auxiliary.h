@@ -54,10 +54,10 @@ namespace fvc
 {
 
 
-template<class Type>
-volField<Type> div
+
+volField<double> div
 (
-    const surfaceField<Type>&
+    const surfaceField<double>&
 );
 
 

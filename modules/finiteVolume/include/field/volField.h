@@ -39,6 +39,7 @@ template<class Type>
 volField<Type> operator* ( double, volField<Type> );
 
 template<class Type>
+requires (!std::is_same_v<Type, double>)
 volField<Type> operator* ( volField<Type>, const volField<double>& );
 
 template<class Type>
@@ -50,7 +51,11 @@ volField<Type> operator/ ( volField<Type>, double );
 template<class Type>
 volField<Type> operator/ ( double, volField<Type> );
 
-volField<Tensor> operator* ( volField<Vector>, const volField<Vector>& );
+inline volField<Tensor> operator*
+(
+    const volField<Vector>&, 
+    const volField<Vector>& 
+);
 
 
 // Class Definition
