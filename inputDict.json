@@ -1,20 +1,23 @@
 {
-    "mesh":
+    "mesh2":
     {
-        "node": [91, 91],
+        "node": [81, 81],
         "size": [0.0125, 0.0125]
     },
+    "mesh":
+    {
+        "node": [161, 161],
+        "size": [0.00625, 0.00625]
+    },
 
-    "deltaT": 1,
+    "convectionScheme": "QUICK",
 
-    "convectionScheme": "linear",
-
-    "viscosity": 1,
+    "viscosity": 0.01,
 
     "relax":
     {
-        "U": 0.5,
-        "p": 0.5
+        "U": 0.8,
+        "p": 0.2
     },
 
     "0":
@@ -27,7 +30,7 @@
                 "left":   { "type": "fixedValue", "value": [0.0, 0.0] },
                 "right":  { "type": "fixedValue", "value": [0.0, 0.0] },
                 "bottom": { "type": "fixedValue", "value": [0.0, 0.0] },
-                "top":    { "type": "fixedValue", "value": [100.0, 0.0] }
+                "top":    { "type": "fixedValue", "value": [1.0, 0.0] }
             }
         },
         "p":
@@ -50,7 +53,7 @@
         "solver": "GaussSeidel",
         "convergence":
         {
-            "tolerance": 1e-10,
+            "tolerance": 1e-6,
             "relTol": 0.1,
             "maxIter": 10000
         }
@@ -59,7 +62,9 @@
     "outerIterations":
     {
         "maxIter": 5000,
-        "tolerance": 1e-6,
+        "tolerance": 1e-3,
         "writeInterval": 500
-    }
+    },
+
+    "deltaT": 1
 }
