@@ -47,13 +47,13 @@
                 "top":
                 {
                     "type": "fixedValue",
-                    "value": [1.0, 1.0]
+                    "value": [1.0, 0.0]
                 }
             }
         },
         "p":
         {
-            "initialValue": 10000,
+            "initialValue": 0.0,
             "refCell": 0,
             "refValue": 0.0,
             "patches":

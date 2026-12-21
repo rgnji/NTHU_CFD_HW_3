@@ -1,3 +1,4 @@
+#include "utility/Tensor.h"
 #include "utility/runTimeSelection.h"
 
 #include "field/PatchField.h"
@@ -12,3 +13,4 @@ addToTemplateTableAll(PatchField, fixedValue);
 addToTemplateTableAll(PatchField, zeroGradient);
 addToTemplateTableAll(PatchField, calculated);
 addToTemplateTableAll(PatchField, extrapolatedCalculated);
+addToTemplateTable(PatchField, extrapolatedCalculated, Tensor);

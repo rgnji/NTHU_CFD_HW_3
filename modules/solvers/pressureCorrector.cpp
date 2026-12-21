@@ -27,6 +27,7 @@ void solvers::incompressible::pressureCorrector()
     (
         fvm::laplacian(rAU, p) == fvc::div(phiHbyA)
     );
+    pEqn.setReference(pRefCell_, pRefValue_);
     pEqn.solve();
 
     phi = phiHbyA - pEqn.flux();
