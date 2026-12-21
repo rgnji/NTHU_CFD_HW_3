@@ -229,7 +229,7 @@ concept VectorSpace = requires
     // For Vector and Tensor
     
         template<VectorSpace T>
-        constexpr double magnitude(const T& a)
+        inline double magnitude(const T& a)
         {
             double r = 0;
             for (auto p : components<T>::m)
@@ -240,7 +240,7 @@ concept VectorSpace = requires
 
     // For double
     
-        constexpr double magnitude(const double& s)
+        inline double magnitude(const double& s)
         {
             return std::abs(s);
         }

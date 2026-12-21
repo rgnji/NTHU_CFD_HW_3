@@ -85,7 +85,7 @@ surfaceField<Type> interpolate
 
 
 template<class Type>
-void solve(fvMatrix<Type>);
+linearSolver::SolverPerformance solve(fvMatrix<Type>);
 
 
 inline void constrainHbyA

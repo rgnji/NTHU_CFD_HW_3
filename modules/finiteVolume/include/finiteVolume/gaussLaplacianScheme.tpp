@@ -49,6 +49,7 @@ fvMatrix<Type> gaussLaplacianScheme<Type>::fvmLaplacian
         for (int f = 0; f < patch.nFaces(); f++)
         {
             int face = start + f;
+            // gradientInternal/BoundaryCoeffs already contain deltaCoeffs
             double flux = phi_[face];
             matrix.internalCoeffsList()[p][f] += gradientInternalCoeffs[f] * flux;
             matrix.boundaryCoeffsList()[p][f] -= gradientBoundaryCoeffs[f] * flux;

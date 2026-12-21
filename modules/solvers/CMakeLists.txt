@@ -2,6 +2,7 @@ add_library(solvers STATIC
     momentumPredictor.cpp
     pressureCorrector.cpp
     incompressible.cpp
+    simpleControl.cpp
 )
 
 

@@ -7,7 +7,7 @@
 #include <memory>
 
 
-void solvers::incompressible::pressureCorrector()
+linearSolver::SolverPerformance solvers::incompressible::pressureCorrector()
 {
     using namespace fv;
 
@@ -28,12 +28,15 @@ void solvers::incompressible::pressureCorrector()
         fvm::laplacian(rAU, p) == fvc::div(phiHbyA)
     );
     pEqn.setReference(pRefCell_, pRefValue_);
-    pEqn.solve();
+    const linearSolver::SolverPerformance perf = pEqn.solve();
 
     phi = phiHbyA - pEqn.flux();
+    continuityErrors();
     p.relax();
     p.correctBoundaryConditions();
 
     U = HbyA - rAU * fvc::grad(p);
     U.correctBoundaryConditions();
+
+    return perf;
 }

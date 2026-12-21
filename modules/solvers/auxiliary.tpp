@@ -152,9 +152,9 @@ inline void constrainHbyA(volField<Vector>& HbyA, const volField<Vector>& U)
 
 
 template<class Type>
-void solve(fvMatrix<Type> matrix)
+linearSolver::SolverPerformance solve(fvMatrix<Type> matrix)
 {
-    matrix.solve();
+    return matrix.solve();
 }
 
 

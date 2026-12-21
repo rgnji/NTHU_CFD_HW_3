@@ -151,8 +151,9 @@ linearSolver::SolverPerformance fvMatrix<Type>::solve()
 
         std::cout << "Solving for "
                   << psi_.name() + std::string(pTraits<Type>::componentNames[i])
-                  << " Initial Residual = " << tmp.initialResidual
-                  << "Iteration = " << tmp.nIterations
+                  << ", Initial residual = " << tmp.initialResidual
+                  << ", Final residual = " << tmp.finalResidual
+                  << ", No Iterations " << tmp.nIterations
                   << "\n";
 
         list.push_back(tmp);

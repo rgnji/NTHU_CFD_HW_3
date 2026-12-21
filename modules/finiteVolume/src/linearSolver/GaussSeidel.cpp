@@ -49,13 +49,18 @@ GaussSeidel::SolverPerformance GaussSeidel::solve
 ) const
 {
     SolverPerformance perf;
-    perf.initialResidual = A.residualNorm(x, b);
+
+    // Residuals are scaled so that they do not depend on the size of
+    // the coefficients or on a constant offset of x (see lduMatrix)
+    const double norm = A.normFactor(x, b);
+
+    perf.initialResidual = A.normalisedResidual(x, b, norm);
     perf.finalResidual   = perf.initialResidual;
 
     while (perf.nIterations < maxIter_ && !converged(perf))
     {
         sweep(A, x, b);
-        perf.finalResidual = A.residualNorm(x, b);
+        perf.finalResidual = A.normalisedResidual(x, b, norm);
         ++perf.nIterations;
     }
 

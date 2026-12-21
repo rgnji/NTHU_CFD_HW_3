@@ -5,10 +5,12 @@
 #include "field/surfaceField.h"
 #include "field/volField.h"
 #include "matrix/fvMatrix.h"
+#include "linearSolver/linearSolver.h"
 #include "utility/Dictionary.h"
 #include "utility/Vector.h"
 #include "utility/orthoSquareMesh.h"
 #include <memory>
+#include <string>
 
 
 namespace solvers
@@ -67,9 +69,19 @@ public:
 
     // Member Functions
 
-        void momentumPredictor();
+        //- Solve the momentum equation, return the solver performance
+        //  (maximum over the velocity components)
+        linearSolver::SolverPerformance momentumPredictor();
 
-        void pressureCorrector();
+        //- Solve the pressure equation and correct phi, p and U,
+        //  return the performance of the pressure solve
+        linearSolver::SolverPerformance pressureCorrector();
+
+        //- Print the continuity errors of the corrected mass flux
+        void continuityErrors() const;
+
+        //- Write cell centres, U and p as csv: x,y,u,v,p
+        void write(const std::string& path) const;
 };
 
 

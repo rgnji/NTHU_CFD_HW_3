@@ -1,25 +1,20 @@
 {
     "mesh":
     {
-        "node": [81, 81],
+        "node": [91, 91],
         "size": [0.0125, 0.0125]
-    },
-    "mesh11111":
-    {
-        "node": [41, 41],
-        "size": [0.025, 0.025]
     },
 
     "deltaT": 1,
 
-    "convectionScheme": "QUICK",
+    "convectionScheme": "linear",
 
-    "viscosity": 1.0,
+    "viscosity": 1,
 
-    "relax": 
+    "relax":
     {
-        "p": 0.5,
-        "U": 0.5
+        "U": 0.5,
+        "p": 0.5
     },
 
     "0":
@@ -29,26 +24,10 @@
             "initialValue": [0.0, 0.0],
             "patches":
             {
-                "left":
-                {
-                    "type": "fixedValue",
-                    "value": [0.0, 0.0]
-                },
-                "right":
-                {
-                    "type": "fixedValue",
-                    "value": [0.0, 0.0]
-                },
-                "bottom":
-                {
-                    "type": "fixedValue",
-                    "value": [0.0, 0.0]
-                },
-                "top":
-                {
-                    "type": "fixedValue",
-                    "value": [1.0, 0.0]
-                }
+                "left":   { "type": "fixedValue", "value": [0.0, 0.0] },
+                "right":  { "type": "fixedValue", "value": [0.0, 0.0] },
+                "bottom": { "type": "fixedValue", "value": [0.0, 0.0] },
+                "top":    { "type": "fixedValue", "value": [100.0, 0.0] }
             }
         },
         "p":
@@ -58,22 +37,10 @@
             "refValue": 0.0,
             "patches":
             {
-                "left":
-                {
-                    "type": "zeroGradient"
-                },
-                "right":
-                {
-                    "type": "zeroGradient"
-                },
-                "bottom":
-                {
-                    "type": "zeroGradient"
-                },
-                "top":
-                {
-                    "type": "zeroGradient"
-                }
+                "left":   { "type": "zeroGradient" },
+                "right":  { "type": "zeroGradient" },
+                "bottom": { "type": "zeroGradient" },
+                "top":    { "type": "zeroGradient" }
             }
         }
     },
@@ -81,17 +48,18 @@
     "linearSolver":
     {
         "solver": "GaussSeidel",
-        "convergence": 
+        "convergence":
         {
             "tolerance": 1e-10,
             "relTol": 0.1,
-            "maxIter": 1e5
+            "maxIter": 10000
         }
     },
 
     "outerIterations":
     {
-        "maxIter": 1e4,
-        "tolerance": 1e-6
+        "maxIter": 5000,
+        "tolerance": 1e-6,
+        "writeInterval": 500
     }
 }

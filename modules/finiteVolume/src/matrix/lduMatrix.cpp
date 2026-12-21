@@ -258,3 +258,56 @@ lduMatrix operator-(lduMatrix&& A, lduMatrix&& B)
 {
 	return std::move(A -= B);
 }
+
+
+double lduMatrix::normFactor
+(
+    const std::vector<double>& x,
+    const std::vector<double>& b
+) const
+{
+    const int nCells = static_cast<int>(x.size());
+    const auto l = lowerAddr();
+    const auto& u = upperAddr();
+    const int nPairs = static_cast<int>(l.size());
+
+    // Average of x
+    double xRef = 0.0;
+    for (double v : x) xRef += v;
+    xRef /= nCells;
+
+    // A x = b - r
+    const std::vector<double> r = residual(x, b);
+
+    // A xRef = (row sum of A) * xRef
+    std::vector<double> rowSum(diag_.field());
+    for (int f = 0; f < nPairs; ++f)
+    {
+        rowSum[l[f]] += upper_[f];
+        rowSum[u[f]] += lower_[f];
+    }
+
+    double n = 0.0;
+    for (int P = 0; P < nCells; ++P)
+    {
+        const double Ax = b[P] - r[P];
+        const double AxRef = rowSum[P] * xRef;
+        n += std::abs(Ax - AxRef) + std::abs(b[P] - AxRef);
+    }
+
+    return n + 1e-20;
+}
+
+
+double lduMatrix::normalisedResidual
+(
+    const std::vector<double>& x,
+    const std::vector<double>& b,
+    double normFactor
+) const
+{
+    double sum = 0.0;
+    for (double v : residual(x, b)) sum += std::abs(v);
+
+    return sum / normFactor;
+}

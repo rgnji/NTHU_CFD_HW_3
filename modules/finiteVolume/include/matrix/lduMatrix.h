@@ -165,6 +165,23 @@ public:
             const std::vector<double>& b
         ) const;
 
+        //- Normalisation factor of the residual (OpenFOAM definition)
+        //      n = sum(|A x - A xRef| + |b - A xRef|) + small
+        //  where xRef is a uniform field equal to the average of x
+        double normFactor
+        (
+            const std::vector<double>& x,
+            const std::vector<double>& b
+        ) const;
+
+        //- Scaled residual sum(|b - A x|) / normFactor
+        double normalisedResidual
+        (
+            const std::vector<double>& x,
+            const std::vector<double>& b,
+            double normFactor
+        ) const;
+
         //- Multiply all the coefficients with -1
         //lduMatrix& negate();
 

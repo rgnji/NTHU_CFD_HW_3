@@ -4,7 +4,7 @@
 #include <memory>
 
 
-void solvers::incompressible::momentumPredictor()
+linearSolver::SolverPerformance solvers::incompressible::momentumPredictor()
 {
     using namespace fv;
 
@@ -25,6 +25,8 @@ void solvers::incompressible::momentumPredictor()
     fvMatrix<Vector>& UEqn = *UEqn_;
 
     UEqn.relax();
-    solve(UEqn == - fvc::grad(p_));
+    const linearSolver::SolverPerformance perf = solve(UEqn == - fvc::grad(p_));
     U.correctBoundaryConditions();
+
+    return perf;
 }
