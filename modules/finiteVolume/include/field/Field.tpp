@@ -226,7 +226,7 @@ Field<Type> Field<Type>::operator-() &&
 }
 
 
-// * * * * * * * * * * * * * *  Friend operators * * * * * * * * * * * * * * //
+// * * * * * * * * * * * * * * *  Free operators * * * * * * * * * * * * * * //
 
 template<class Type>
 Field<Type> operator+(Field<Type> A, const Field<Type>& B)
@@ -296,6 +296,7 @@ Field<Type> operator*(const double& s, Field<Type> field)
 
 
 template<class Type>
+requires (!std::is_same_v<Type, double>)
 Field<Type> operator*(Field<Type> A, const Field<double>& B)
 {
     std::transform
@@ -364,24 +365,4 @@ Field<Type> operator/(const double& s, Field<Type> field)
     );
 
     return field;
-}
-
-
-inline Field<Tensor> operator*(const Field<Vector>& A, const Field<Vector>& B)
-{
-    Field<Tensor> C;
-    C.fieldList().reserve(A.size());
-
-    std::transform
-    (
-        A.field().begin(),
-        A.field().end(),
-        B.field().begin(),
-        C.fieldList().begin(),
-        [](Vector a, Vector b)
-        {
-            return a * b;
-        }
-    );
-    return C;
 }

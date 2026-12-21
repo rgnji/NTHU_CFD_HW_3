@@ -40,7 +40,7 @@ public:
         //- Implicit divergence
         fvMatrix<Type> fvmDiv
         (
-            const volField<Type>& psi
+            volField<Type>& psi
         );
 };
 

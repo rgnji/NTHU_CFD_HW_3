@@ -19,12 +19,12 @@ void solvers::incompressible::momentumPredictor()
 
     UEqn_ = std::make_unique<fvMatrix<Vector>>
     (
-        fvm::ddt(U) + fvm::div(phi, U)
+        fvm::div(phi, U)
       - fvm::laplacian(phiU, U)
     );
     fvMatrix<Vector>& UEqn = *UEqn_;
 
-    //UEqn.relax();
+    UEqn.relax();
     solve(UEqn == - fvc::grad(p_));
     U.correctBoundaryConditions();
 }

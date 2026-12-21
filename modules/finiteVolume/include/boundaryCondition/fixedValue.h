@@ -39,6 +39,12 @@ public:
 
     // Member Functions
 
+        //- Overwrite flag
+        virtual bool assignable() const 
+        { 
+            return false; 
+        }
+
         //- Copy object and re-bind psi_
         virtual std::unique_ptr<PatchField<Type>> clone
         (

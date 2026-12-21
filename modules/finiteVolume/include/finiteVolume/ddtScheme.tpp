@@ -11,7 +11,7 @@ ddtScheme<Type>::ddtScheme(const orthoSquareMesh& mesh)
 
 
 template<class Type>
-fvMatrix<Type> ddtScheme<Type>::fvmDdt(const volField<Type> &psi)
+fvMatrix<Type> ddtScheme<Type>::fvmDdt(volField<Type> &psi)
 {
     fvMatrix<Type> matrix(psi);
     const auto& prevIter(psi.prevIter());

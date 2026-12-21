@@ -30,6 +30,12 @@ class incompressible
             //- Viscosity
             double mu_;
 
+            //- Reference pressure
+            double pRefValue_;
+
+            //- Reference cell
+            int pRefCell_;
+
         // Flow fields
 
             //- Velocity

@@ -51,11 +51,11 @@ volField<Type> operator/ ( volField<Type>, double );
 template<class Type>
 volField<Type> operator/ ( double, volField<Type> );
 
-inline volField<Tensor> operator*
-(
-    const volField<Vector>&, 
-    const volField<Vector>& 
-);
+template<class Type>
+volField<Type> operator/ ( volField<Type>, const volField<double>& );
+
+template<class Type>
+volField<Type> operator/ ( const volField<double>&, volField<Type> );
 
 
 // Class Definition
@@ -145,6 +145,18 @@ public:
             return *(boundary_.at(patch));
         }
 
+        //- Return non-const boundary
+        std::vector<std::unique_ptr<PatchField<Type>>>& boundaryRef()
+        {
+            return boundary_;
+        }
+
+        //- Return non-const boundary according to index
+        PatchField<Type>& boundaryRef(int i)
+        {
+            return (*boundary_[i]);
+        }
+
         //- Update boundary value after each step
         void correctBoundaryConditions();
 
@@ -159,6 +171,9 @@ public:
 
         //- Output flowfield
         void write(std::string path, bool includeBoundary = true) const;
+
+        //- Determine whether the field needs reference value
+        bool needReference() const;
 
 
     // Member operators

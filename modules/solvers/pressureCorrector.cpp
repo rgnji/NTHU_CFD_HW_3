@@ -19,10 +19,10 @@ void solvers::incompressible::pressureCorrector()
 
     volField<double> rAU = 1.0 / UEqn.A();
     volField<Vector> HbyA = UEqn.H() * rAU;
+    constrainHbyA(HbyA, U);
     surfaceField<double> phiHbyA = fvc::flux(HbyA);
 
     p.storePrevIter();
-
     fvMatrix<double> pEqn
     (
         fvm::laplacian(rAU, p) == fvc::div(phiHbyA)

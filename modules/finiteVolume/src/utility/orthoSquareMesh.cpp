@@ -15,10 +15,10 @@ orthoSquareMesh::orthoSquareMesh(const Dictionary& dict)
 :
     dict_(dict),
     deltaT_(dict.get<double>("deltaT")),
-    Nx_(dict.get<std::vector<int>>("node").at(0)),
-    Ny_(dict.get<std::vector<int>>("node").at(1)),
-    dx_(dict.get<Vector>("size").x),
-    dy_(dict.get<Vector>("size").y),
+    Nx_(dict.subDict("mesh").get<std::vector<int>>("node").at(0)),
+    Ny_(dict.subDict("mesh").get<std::vector<int>>("node").at(1)),
+    dx_(dict.subDict("mesh").get<Vector>("size").x),
+    dy_(dict.subDict("mesh").get<Vector>("size").y),
     nCells_((Nx_ - 1) * (Ny_ - 1)),
     nFaces_((Nx_ - 1) * Ny_ + (Ny_ - 1) * Nx_),
     points_(Nx_ * Ny_)

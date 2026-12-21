@@ -26,7 +26,7 @@ public:
     // Member Function
 
         //- Euler backward
-        fvMatrix<Type> fvmDdt(const volField<Type>& psi);
+        fvMatrix<Type> fvmDdt(volField<Type>& psi);
 };
 
 

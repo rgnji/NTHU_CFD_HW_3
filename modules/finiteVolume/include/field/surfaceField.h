@@ -3,6 +3,7 @@
 
 #include "field/Field.h"
 #include "utility/orthoSquareMesh.h"
+#include <type_traits>
 #include <vector>
 
 
@@ -36,6 +37,49 @@ surfaceField<Type> operator-
 (
     const surfaceField<Type>&, 
     surfaceField<Type>&&
+);
+
+template<class Type>
+surfaceField<Type> operator*
+(
+    surfaceField<Type>,
+    double
+);
+
+template<class Type>
+surfaceField<Type> operator*
+(
+    double,
+    surfaceField<Type>
+);
+
+template<class Type>
+requires (!std::is_same_v<Type, double>)
+surfaceField<Type> operator*
+(
+    surfaceField<Type>,
+    const surfaceField<double>&
+);
+
+template<class Type>
+surfaceField<Type> operator*
+(
+    const surfaceField<double>&,
+    surfaceField<Type>
+);
+
+template<class Type>
+surfaceField<Type> operator/
+(
+    surfaceField<Type>,
+    double
+);
+
+template<class Type>
+surfaceField<Type> operator/
+(
+    surfaceField<Type>,
+    const surfaceField<double>&
 );
 
 
@@ -105,7 +149,17 @@ public:
 
         surfaceField& operator-=(const surfaceField&);
 
+        surfaceField& operator*=(const double&);
+
+        surfaceField& operator*=(const surfaceField<double>&);
+
+        surfaceField& operator/=(const double&);
+
+        surfaceField& operator/=(const surfaceField<double>&);
+
         surfaceField operator-() const &;
+
+        surfaceField operator-() &&;
 };
 
 

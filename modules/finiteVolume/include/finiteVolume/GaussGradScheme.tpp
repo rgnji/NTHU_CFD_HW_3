@@ -39,7 +39,7 @@ volField<typename pTraits<Type>::ascend> GaussGradScheme<Type>::gradf
     (
         "gradf",
         mesh_, 
-        Field<typename pTraits<Type>::ascend>(),
+        Field<typename pTraits<Type>::ascend>(mesh_.nCells()),
         "extrapolatedCalculated"
     );
 
@@ -63,7 +63,7 @@ volField<typename pTraits<Type>::ascend> GaussGradScheme<Type>::gradf
         {
             int owner = patch.faceCells(f);
 
-            volGrad[owner] += ssf[start + f] * mesh_.Sf(start + f);
+            volGrad[owner] += mesh_.Sf(start + f) * ssf[start + f];
         }
     }
 

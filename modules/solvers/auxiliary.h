@@ -35,8 +35,8 @@ fvMatrix<Type> laplacian
 template<class Type>
 fvMatrix<Type> laplacian
 (
-    const volField<Type>&,
-    const volField<Type>&
+    const volField<double>&,
+    volField<Type>&
 );
 
 
@@ -55,7 +55,7 @@ namespace fvc
 
 
 
-volField<double> div
+inline volField<double> div
 (
     const surfaceField<double>&
 );
@@ -86,6 +86,13 @@ surfaceField<Type> interpolate
 
 template<class Type>
 void solve(fvMatrix<Type>);
+
+
+inline void constrainHbyA
+(
+    volField<Vector>&, 
+    const volField<Vector>&
+);
 
 
 }  // end namespace fv

@@ -38,7 +38,7 @@ volField<Type>::volField
         (
             PatchField<Type>::New
                 (
-                    patchDict.subDict(name),
+                    patchDict.subDict(name).get<std::string>("type"),
                     *this, 
                     patches[k], 
                     patchDict.subDict(name)
@@ -190,6 +190,16 @@ void volField<Type>::write(std::string path, bool includeBoundary) const
 }
 
 
+template<class Type>
+bool volField<Type>::needReference() const
+{
+    for (const auto& pf : boundary_)
+        if (!pf->assignable())
+            return false;
+    return true;
+}
+
+
 // * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
 
 template<class Type>
@@ -227,6 +237,12 @@ template<class Type>
 volField<Type>& volField<Type>::operator+=(const volField<Type>& vf)
 {
     Field<Type>::operator+=(vf);
+
+    if (vf.boundary().size() == boundary_.size())
+        for (int p = 0; p < boundary_.size(); p++)
+            if (boundary_[p]->assignable())
+                static_cast<Field<Type>&>(*boundary_[p]) += vf.boundary(p);
+
     return *this;
 }
 
@@ -235,6 +251,12 @@ template<class Type>
 volField<Type>& volField<Type>::operator-=(const volField<Type>& vf)
 {
     Field<Type>::operator-=(vf);
+
+    if (vf.boundary().size() == boundary_.size())
+        for (int p = 0; p < boundary_.size(); p++)
+            if (boundary_[p]->assignable())
+                static_cast<Field<Type>&>(*boundary_[p]) -= vf.boundary(p);
+
     return *this;
 }
 
@@ -251,6 +273,12 @@ template<class Type>
 volField<Type>& volField<Type>::operator*=(const volField<double>& vf)
 {
     Field<Type>::operator*=(vf);
+
+    if (vf.boundary().size() == boundary_.size())
+        for (int p = 0; p < boundary_.size(); p++)
+            if (boundary_[p]->assignable())
+                static_cast<Field<Type>&>(*boundary_[p]) *= vf.boundary(p);
+
     return *this;
 }
 
@@ -267,6 +295,12 @@ template<class Type>
 volField<Type>& volField<Type>::operator/=(const volField<double>& vf)
 {
     Field<Type>::operator/=(vf);
+
+    if (vf.boundary().size() == boundary_.size())
+        for (int p = 0; p < boundary_.size(); p++)
+            if (boundary_[p]->assignable())
+                static_cast<Field<Type>&>(*boundary_[p]) /= vf.boundary(p);
+
     return *this;
 }
 
@@ -340,19 +374,10 @@ volField<Type> operator* ( double s, volField<Type> A )
 
 
 template<class Type>
+requires (!std::is_same_v<Type, double>)
 volField<Type> operator* ( volField<Type> A, const volField<double>& s )
 {
-    std::transform
-    (
-        A.fieldList().begin(),
-        A.fieldList().end(),
-        s.field().begin(),
-        A.fieldList().begin(),
-        [](Type a, double value)
-        {
-            return a * value;
-        }
-    );
+    A *= s;
     return A;
 }
 
@@ -360,17 +385,7 @@ volField<Type> operator* ( volField<Type> A, const volField<double>& s )
 template<class Type>
 volField<Type> operator* ( const volField<double>& s, volField<Type> A )
 {
-    std::transform
-    (
-        A.fieldList().begin(),
-        A.fieldList().end(),
-        s.field().begin(),
-        A.fieldList().begin(),
-        [](Type a, double value)
-        {
-            return a * value;
-        }
-    );
+    A *= s;
     return A;
 }
 
@@ -400,25 +415,27 @@ volField<Type> operator/ ( double s, volField<Type> A )
 }
 
 
-inline volField<Tensor> operator*
-(
-    const volField<Vector>& A, 
-    const volField<Vector>& B
-)
+template<class Type>
+volField<Type> operator/ ( volField<Type> A, const volField<double>& s)
 {
-    volField<Tensor> C("", A.mesh(), Field<Tensor>());
-    C.fieldList().reserve(A.size());
+    A /= s;
+    return A;
+}
 
+
+template<class Type>
+volField<Type> operator/ ( const volField<double>& s, volField<Type> A )
+{
     std::transform
     (
         A.field().begin(),
         A.field().end(),
-        B.field().begin(),
-        C.fieldList().begin(),
-        [](Vector a, Vector b)
+        s.field().begin(),
+        A.fieldList().begin(),
+        [](Type a, double b)
         {
-            return a * b;
+            return b / a;
         }
     );
-    return C;
+    return A;
 }

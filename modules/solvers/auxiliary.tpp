@@ -45,8 +45,8 @@ fvMatrix<Type> fvm::laplacian
 template<class Type>
 fvMatrix<Type> fvm::laplacian
 (
-    const volField<Type>& phi, 
-    const volField<Type>& psi
+    const volField<double>& phi, 
+    volField<Type>& psi
 )
 {
     const orthoSquareMesh& mesh = psi.mesh();
@@ -74,7 +74,7 @@ fvMatrix<Type> fvm::ddt
 }
 
 
-volField<double> fvc::div(const surfaceField<double>& phi)
+inline volField<double> fvc::div(const surfaceField<double>& phi)
 {
     const orthoSquareMesh& mesh = phi.mesh();
     volField<double> res
@@ -140,6 +140,14 @@ surfaceField<Type> fvc::interpolate
     const orthoSquareMesh& mesh = psi.mesh();
 
     return interpolationScheme::linear<Type>(mesh).interpolate(psi);
+}
+
+
+inline void constrainHbyA(volField<Vector>& HbyA, const volField<Vector>& U)
+{
+    for (int p = 0; p < U.boundary().size(); p++)
+        if (!U.boundary(p).assignable())
+            HbyA.boundaryRef(p) = U.boundary(p);
 }
 
 

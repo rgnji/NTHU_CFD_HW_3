@@ -26,28 +26,53 @@
     {
         "U":
         {
-            "initialValue": 0.0,
+            "initialValue": [0.0, 0.0],
             "patches":
             {
                 "left":
                 {
                     "type": "fixedValue",
-                    "value": 0
+                    "value": [0.0, 0.0]
                 },
                 "right":
                 {
                     "type": "fixedValue",
-                    "value": 0
+                    "value": [0.0, 0.0]
                 },
                 "bottom":
                 {
                     "type": "fixedValue",
-                    "value": 0
+                    "value": [0.0, 0.0]
                 },
                 "top":
                 {
                     "type": "fixedValue",
-                    "value": 1
+                    "value": [1.0, 1.0]
+                }
+            }
+        },
+        "p":
+        {
+            "initialValue": 10000,
+            "refCell": 0,
+            "refValue": 0.0,
+            "patches":
+            {
+                "left":
+                {
+                    "type": "zeroGradient"
+                },
+                "right":
+                {
+                    "type": "zeroGradient"
+                },
+                "bottom":
+                {
+                    "type": "zeroGradient"
+                },
+                "top":
+                {
+                    "type": "zeroGradient"
                 }
             }
         }

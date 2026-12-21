@@ -151,6 +151,14 @@ public:
         //- Recover flux field from lhs
         surfaceField<Type> flux() const;
 
+        //- Set reference value
+        void setReference
+        (
+            int celli, 
+            const Type& value, 
+            bool forceReference = false
+        );
+
 
     // Member Operators
 

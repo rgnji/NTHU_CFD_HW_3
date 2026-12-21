@@ -41,12 +41,6 @@ Field<Type> operator/(Field<Type>, const double&);
 template<class Type>
 Field<Type> operator/(const double&, Field<Type>);
 
-inline Field<Tensor> operator*
-(
-    const Field<Vector>&, 
-    const Field<Vector>&
-);
-
 
 // Class Definition
 template<class Type>

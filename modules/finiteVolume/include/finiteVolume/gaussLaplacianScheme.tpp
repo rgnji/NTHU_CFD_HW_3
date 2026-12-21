@@ -49,21 +49,11 @@ fvMatrix<Type> gaussLaplacianScheme<Type>::fvmLaplacian
         for (int f = 0; f < patch.nFaces(); f++)
         {
             int face = start + f;
-            Type flux = phi_[face] * mesh_.deltaCoeffs(face);
+            double flux = phi_[face] * mesh_.deltaCoeffs(face);
             matrix.internalCoeffsList()[p][f] += gradientInternalCoeffs[f] * flux;
             matrix.boundaryCoeffsList()[p][f] -= gradientBoundaryCoeffs[f] * flux;
         }
     }
 
     return matrix;
-}
-
-
-template<class Type>
-fvMatrix<Type> gaussLaplacianScheme<Type>::fvmLaplacian
-(
-    volField<Type>&& psi
-)
-{
-    return fvmLaplacian(psi);
 }

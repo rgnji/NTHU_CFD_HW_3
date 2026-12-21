@@ -36,22 +36,11 @@ const
 
     for (int p = 0; p < mesh_.nPatches(); p++)
     {
-        const Patch& patch = mesh_.patch(p);
         const PatchField<Type>& pf = psi.boundary(p);
-        const int start = patch.startFace();
+        const int start = mesh_.patch(p).startFace();
 
-        for (int f = 0; f < patch.nFaces(); f++)
-        {
-            int owner = patch.faceCells(f);
-
-            for (int n = 0; n < pTraits<Type>::nComponents; n++)
-            {
-                component(flux[start + f], n) += 
-                    component(psi[owner], n)
-                  * component(pf.valueInternalCoeffs()[f], n)
-                  + component(pf.valueBoundaryCoeffs()[f], n);
-            }
-        }
+        for (int f = 0; f < pf.size(); f++)
+            flux[start + f] = pf[f];
     }
 
     return flux;

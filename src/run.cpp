@@ -7,7 +7,7 @@
 int main()
 {
     const Dictionary dict(Dictionary::read("inputDict.json"));
-    const orthoSquareMesh mesh(dict.subDict("mesh"));
+    const orthoSquareMesh mesh(dict);
 
     solvers::incompressible solver(mesh, dict);
 

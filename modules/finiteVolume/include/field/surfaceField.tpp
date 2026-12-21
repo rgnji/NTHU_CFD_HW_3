@@ -87,17 +87,7 @@ surfaceField<Type>& surfaceField<Type>::operator=(surfaceField&& sf) noexcept
 template<class Type>
 surfaceField<Type>& surfaceField<Type>::operator+=(const surfaceField<Type>& A)
 {
-    std::transform
-    (
-        this->field().begin(),
-        this->field().end(),
-        A.field().begin(),
-        this->fieldList().begin(),
-        [](Type a, Type b)
-        {
-            return a + b;
-        }
-    );
+    Field<Type>::operator+=(A);
     return *this;
 }
 
@@ -105,17 +95,51 @@ surfaceField<Type>& surfaceField<Type>::operator+=(const surfaceField<Type>& A)
 template<class Type>
 surfaceField<Type>& surfaceField<Type>::operator-=(const surfaceField<Type>& A)
 {
-    std::transform
-    (
-        this->field().begin(),
-        this->field().end(),
-        A.field().begin(),
-        this->fieldList().begin(),
-        [](Type a, Type b)
-        {
-            return a - b;
-        }
-    );
+    Field<Type>::operator-=(A);
+    return *this;
+}
+
+
+template<class Type>
+surfaceField<Type>& surfaceField<Type>::operator*=
+(
+    const double& s
+)
+{
+    Field<Type>::operator*=(s);
+    return *this;
+}
+
+
+template<class Type>
+surfaceField<Type>& surfaceField<Type>::operator*=
+(
+    const surfaceField<double>& s
+)
+{
+    Field<Type>::operator*=(s);
+    return *this;
+}
+
+
+template<class Type>
+surfaceField<Type>& surfaceField<Type>::operator/=
+(
+    const double& s
+)
+{
+    Field<Type>::operator/=(s);
+    return *this;
+}
+
+
+template<class Type>
+surfaceField<Type>& surfaceField<Type>::operator/=
+(
+    const surfaceField<double>& s
+)
+{
+    Field<Type>::operator/=(s);
     return *this;
 }
 
@@ -124,17 +148,16 @@ template<class Type>
 surfaceField<Type> surfaceField<Type>::operator-() const &
 {
     surfaceField<Type> res(*this);
-    std::transform
-    (
-        this->field().begin(),
-        this->field().end(),
-        res.fieldList().begin(),
-        [](Type a)
-        {
-            return - a;
-        }
-    );
+    res.negate();
     return res;
+}
+
+
+template<class Type>
+surfaceField<Type> surfaceField<Type>::operator-() &&
+{
+    this->negate();
+    return std::move(*this);
 }
 
 
@@ -186,4 +209,77 @@ surfaceField<Type> operator-
     B.negate();
     B += A;
     return std::move(B);
+}
+
+
+template<class Type>
+surfaceField<Type> operator*
+(
+    surfaceField<Type> A,
+    double s
+)
+{
+    A *= s;
+    return A;
+}
+
+
+template<class Type>
+surfaceField<Type> operator*
+(
+    double s,
+    surfaceField<Type> A
+)
+{
+    A *= s;
+    return A;
+}
+
+
+template<class Type>
+requires (!std::is_same_v<Type, double>)
+surfaceField<Type> operator*
+(
+    surfaceField<Type> A,
+    const surfaceField<double>& B
+)
+{
+    A *= B;
+    return A;
+}
+
+
+template<class Type>
+surfaceField<Type> operator*
+(
+    const surfaceField<double>& B,
+    surfaceField<Type> A
+)
+{
+    A *= B;
+    return A;
+}
+
+
+template<class Type>
+surfaceField<Type> operator/
+(
+    surfaceField<Type> A,
+    double s
+)
+{
+    A /= s;
+    return A;
+}
+
+
+template<class Type>
+surfaceField<Type> operator/
+(
+    surfaceField<Type> A,
+    const surfaceField<double>& s
+)
+{
+    A /= s;
+    return A;
 }

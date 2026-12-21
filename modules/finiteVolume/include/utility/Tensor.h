@@ -6,7 +6,10 @@ struct Tensor
 {
     // Member (first for row, second for column)
     
-        double xx, xy, yx, yy;
+        double xx = 0;
+        double xy = 0;
+        double yx = 0;
+        double yy = 0;
 };
 
 

@@ -27,11 +27,11 @@ gaussConvectionScheme<Type>::gaussConvectionScheme
 template<class Type>
 fvMatrix<Type> gaussConvectionScheme<Type>::fvmDiv
 (
-    const volField<Type> &psi
+    volField<Type> &psi
 )
 {
     fvMatrix<Type> matrix(psi);
-    const surfaceField<Type>& weights = scheme_->weights();
+    const surfaceField<double>& weights = scheme_->weights();
 
     for (int f = 0; f < mesh_.nInternalFaces(); f++)
     {

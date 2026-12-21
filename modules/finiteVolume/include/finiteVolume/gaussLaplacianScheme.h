@@ -47,7 +47,7 @@ public:
         fvMatrix<Type> fvmLaplacian
         (
             volField<Type>&& psi
-        );
+        ) = delete;
 };
 
 

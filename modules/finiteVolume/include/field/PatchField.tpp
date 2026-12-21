@@ -1,5 +1,6 @@
 #pragma once
 
+#include "field/Field.h"
 #include "field/PatchField.h"
 #include "utility/Patch.h"
 #include "field/volField.h"
@@ -71,4 +72,22 @@ Field<Type> PatchField<Type>::snGrad() const
     }
 
     return field;
+}
+
+
+// * * * * * * * * * * * * * *  Member operators * * * * * * * * * * * * * * //
+
+template<class Type>
+PatchField<Type>& PatchField<Type>::operator=(const PatchField<Type>& pf)
+{
+    Field<Type>::operator=(pf);
+    return *this;
+}
+
+
+template<class Type>
+PatchField<Type>& PatchField<Type>::operator=(const Field<Type>& f)
+{
+    Field<Type>::operator=(f);
+    return *this;
 }

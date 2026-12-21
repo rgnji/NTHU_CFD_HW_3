@@ -150,7 +150,7 @@ linearSolver::SolverPerformance fvMatrix<Type>::solve()
         }
 
         std::cout << "Solving for "
-                  << psi_.name() + pTraits<Type>::componentNames[i]
+                  << psi_.name() + std::string(pTraits<Type>::componentNames[i])
                   << "Initial Residual = " << tmp.initialResidual
                   << "Iteration = " << tmp.nIterations
                   << "\n";
@@ -315,6 +315,23 @@ surfaceField<Type> fvMatrix<Type>::flux() const
     }
 
     return flux;
+}
+
+
+template<class Type>
+void fvMatrix<Type>::setReference
+(
+    int celli, 
+    const Type &value, 
+    bool forceReference
+)
+{
+    if (celli < 0) return;
+    if (!forceReference && !psi_.needReference()) return;
+
+    double& d = this->diagList()[celli];
+    this->sourceList()[celli] += d * value;
+    d += d;  
 }
 
 

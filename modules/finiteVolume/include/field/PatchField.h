@@ -71,6 +71,12 @@ public:
 
     // Member Functions
 
+        //- Overwrite flag
+        virtual bool assignable() const 
+        { 
+            return true; 
+        }
+
         //- Copy object and re-bind psi_
         virtual std::unique_ptr<PatchField> clone
         (
@@ -109,6 +115,13 @@ public:
 
         //- delta
         virtual Field<Type> gradientBoundaryCoeffs() const = 0;
+
+
+    // Member operators
+
+        PatchField& operator=(const PatchField& pf);
+
+        PatchField& operator=(const Field<Type>& f);
 };
 
 
